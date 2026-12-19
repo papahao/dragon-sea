@@ -75,15 +75,15 @@ const BHI=(()=>{const I={id:IS.length,name:"Hunter's Rest",min:BH_LV,lv:'Lv 65+ 
 Object.assign(NPC,{kael:{n:'Hunter Kael',col:'#5a2a6a',line:'Dragons. Foxes. Firebirds. I have hunted them all. Prove you can too.'}});
 addNpc('kael',BHI,-250,150);
 const BHC={x:BHI.c[0]+80,y:BHI.c[1]-30};
-const bh=()=>{save.bh=save.bh||{st:0,nk:0,rd:0};return save.bh};
+const bh=()=>{save.bh=save.bh||{st:0,nk:0,rd:0};const b=save.bh;if(b.acc===undefined&&(b.st>0||b.nk>0||b.rd>0))b.acc=1;return b};
 const BH_STEPS=[
  {n:'Hunt the three great beasts',d:'Defeat Ignivar, the Cataclysm Dragon and the Eternal Phoenix.',ok:()=>!!save.won&&(save.catWins||0)>=1&&((save.phxWins||0)>=1||!!save.pawk)},
  {n:'Night hunter',d:'Defeat 300 enemies at night.',ok:()=>bh().nk>=300,prog:()=>Math.min(300,bh().nk)+' / 300'},
  {n:'Raid veteran',d:'Clear 3 raids at tier 3 or higher.',ok:()=>bh().rd>=3,prog:()=>Math.min(3,bh().rd)+' / 3'},
  {n:'The Beast King',d:'Defeat the Beast King on Hunter\u2019s Rest. No potions allowed!',ok:()=>bh().st>=4}];
 function bhAdvance(){const b=bh();while(b.st<3&&BH_STEPS[b.st].ok()){b.st++;notify('🗡️','Beast Hunter: step '+b.st+' done!','#ffe9a8');store()}}
-{const _k=kill;kill=function(m){const was=m&&m.dead;_k.apply(this,arguments);if(!m||was||!m.dead||m.pvp)return;const b=bh();if(b.st>=1&&b.st<4&&save.lv>=BH_LV&&typeof isNight==='function'&&isNight())b.nk++;if(m.bk)bkWin(m)}}
-if(typeof raidWin==='function'){const _rw=raidWin;raidWin=function(){const t=(typeof RAID!=='undefined'&&RAID&&RAID.tier)||1;_rw.apply(this,arguments);const b=bh();if(save.lv>=BH_LV&&b.st>=2&&t>=3){b.rd++;store()}}}
+{const _k=kill;kill=function(m){const was=m&&m.dead;_k.apply(this,arguments);if(!m||was||!m.dead||m.pvp)return;const b=bh();if(b.acc&&b.st>=1&&b.st<4&&save.lv>=BH_LV&&typeof isNight==='function'&&isNight())b.nk++;if(m.bk)bkWin(m)}}
+if(typeof raidWin==='function'){const _rw=raidWin;raidWin=function(){const t=(typeof RAID!=='undefined'&&RAID&&RAID.tier)||1;_rw.apply(this,arguments);const b=bh();if(b.acc&&save.lv>=BH_LV&&b.st>=2&&t>=3){b.rd++;store()}}}
 function showKael(){bhAdvance();const b=bh(),lv=save.lv;
  open(`<h2>🗡️ Hunter Kael</h2><p>${esc(NPC.kael.line)}</p>${lv<BH_LV?`<p class="mut">Come back when you are level ${BH_LV}.</p>`:''}
  <h3>The Beast Hunter ${b.st>=4?'✅':''}</h3>${BH_STEPS.map((s,i)=>`<div class="row"><div><b>${b.st>i?'✅':b.st===i?'▶️':'🔒'} ${i+1}. ${s.n}</b><small>${s.d}${s.prog&&b.st===i?' · '+s.prog():''}</small></div>${i===3&&b.st===3&&lv>=BH_LV?'<button class="btn" data-c="bkGo">Face the Beast King</button>':''}</div>`).join('')}
@@ -117,7 +117,7 @@ Object.assign(CMD,{bkGo:()=>{if(save.lv<BH_LV)return;if(bh().st<3)return;bkStart
 if(typeof ACH!=='undefined')ACH.push({id:'bhunt',n:'Beast Hunter',d:'Finish the Beast Hunter questline',ic:'♾️',ok:()=>bh().st>=4,rew:{c:500000},title:'Beast Hunter'});
 /* admin */
 {const _sa=showAdmin;showAdmin=function(){_sa.apply(this,arguments);try{pn.insertAdjacentHTML('beforeend',`<h3>♾️ Infinity / Beast Hunter</h3><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn alt" data-c="admInfGive">Give Infinity Fruit</button><button class="btn alt" data-c="admBhNext">Beast Hunter: next step</button><button class="btn alt" data-c="admBhGo">Go to Hunter's Rest</button><button class="btn alt" data-c="admBk">Fight the Beast King</button></div>`)}catch(e){}}}
-Object.assign(CMD,{admInfGive:()=>{CMD.close();dropFruit(P.x+40,P.y,0,'infinity')},admBhNext:()=>{const b=bh();b.st=Math.min(3,b.st+1);store();notify('🗡️','Beast Hunter step '+b.st,'#ffe9a8')},admBhGo:()=>{CMD.close();P.sail=0;P.fly=null;P.x=BHC.x-200;P.y=BHC.y+180},admBk:()=>{CMD.close();P.sail=0;bkStart()}});
+Object.assign(CMD,{admInfGive:()=>{CMD.close();dropFruit(P.x+40,P.y,0,'infinity')},admBhNext:()=>{const b=bh();b.acc=1;b.st=Math.min(3,b.st+1);store();notify('🗡️','Beast Hunter step '+b.st,'#ffe9a8')},admBhGo:()=>{CMD.close();P.sail=0;P.fly=null;P.x=BHC.x-200;P.y=BHC.y+180},admBk:()=>{CMD.close();P.sail=0;bkStart()}});
 
 /* ================= OPENING CUTSCENE: Kitsune + Phoenix join the lineup, then the Infinity Fruit hunts the beasts ================= */
 if(typeof ALLF!=='undefined'){for(const f of['kitsune','phoenix'])if(!ALLF.includes(f))ALLF.push(f)}
@@ -146,3 +146,21 @@ function drawInfScene(k){const cx=W/2,cy=H/2,S=Math.min(W,H)/600;const gr=g.crea
 /* ================= mobile fixes: Phoenix form button + leave/board boat button ================= */
 document.head.insertAdjacentHTML('beforeend','<style>html body.touch #brdB{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;left:50%;font-size:14px;padding:10px 16px;min-height:44px;border-radius:14px;z-index:30;max-width:34vw;white-space:normal;line-height:1.15}html body.touch #tT.phx{background:radial-gradient(circle at 35% 30%,#fff2b0,#ff8a2a 55%,#b8321a);color:#fff;font-size:18px;font-weight:900;border:2px solid #ffd23a;box-shadow:0 0 14px #ff8a2a}</style>');
 {const _u=update;update=function(dt){_u(dt);try{if(typeof tTB==='undefined')return;const ph=save.eq.fruit==='phoenix'&&save.pawk&&!P.sail;if(ph){tTB.style.display='';tTB.classList.add('phx');const on=P.form&&P.form.id==='phoenix';tTB.textContent=on?'🔥✓':'🔥';}else tTB.classList.remove('phx');document.body.classList.toggle('port',innerHeight>innerWidth)}catch(e){}}}
+
+/* ================= v65: Beast Hunter is a real quest — accept it, track it, compass points to Hunter's Rest ================= */
+const BHQ={id:'bhunt',name:'Beast Hunter',main:1,ty:'bhunt',txt:''};
+const bhOn=()=>save.lv>=BH_LV&&bh().acc&&bh().st<4;
+function bhStepTxt(){const b=bh();if(!b.acc)return'Talk to Hunter Kael on Hunter\u2019s Rest';const s=BH_STEPS[Math.min(3,b.st)];return s.n+(s.prog?' · '+s.prog():'')}
+function bhActs(){return bhOn()?[BHQ]:[]}
+{const _tq=trackedQ;trackedQ=function(){if(save.track==='bhunt'){if(save.lv>=BH_LV&&bh().st<4){BHQ.txt=bhStepTxt();return BHQ}save.track=null}return _tq.apply(this,arguments)}}
+{const _qt=qTarget;qTarget=function(q){if(q&&q.id==='bhunt'){const b=bh();if(b.acc&&b.st===1)return null;if(b.acc&&b.st===2)return null;const k=NPCBY.kael;return k?{x:k.x,y:k.y}:{x:BHC.x,y:BHC.y}}return _qt.apply(this,arguments)}}
+{const _qh=qHint;qHint=function(q){if(q&&q.id==='bhunt')return bhStepTxt();return _qh.apply(this,arguments)}}
+{const _sq=showQuests;showQuests=function(){_sq.apply(this,arguments);try{if(save.lv<BH_LV||bh().st>=4)return;const b=bh(),tr=save.track==='bhunt';
+ const html=`<div class="row" style="border:1px solid #c9a2ff66"><div><b>♾️ Beast Hunter ${b.acc?'':'<span class="mut">(not accepted yet)</span>'}</b><small>${esc(b.acc?BH_STEPS[Math.min(3,b.st)].d:'A very hard questline. Reward: the Infinity Fruit and the Beast Hunter title.')}</small><small class="gold">${esc(bhStepTxt())}</small></div><button class="btn ${tr?'':'alt'}" data-c="track" data-v="bhunt" ${tr?'disabled':''}>${tr?'Tracking':'Track'}</button></div>`;
+ const h=[...pn.querySelectorAll('h3')].find(x=>/Active/.test(x.textContent));if(h)h.insertAdjacentHTML('afterend',html);else pn.insertAdjacentHTML('afterbegin',html)}catch(e){console.warn(e)}}}
+/* accept button at Kael */
+{const _sk=showKael;showKael=function(){_sk.apply(this,arguments);try{const b=bh();if(save.lv<BH_LV||b.acc||b.st>=4)return;const a=pn.querySelector('.acts');const btn='<button class="btn" data-c="bhAccept">✅ Accept the Beast Hunter quest</button>';if(a)a.insertAdjacentHTML('afterbegin',btn);else pn.insertAdjacentHTML('beforeend','<div class="acts">'+btn+'</div>')}catch(e){}}}
+Object.assign(CMD,{bhAccept:()=>{const b=bh();b.acc=1;save.track='bhunt';store();SFX.quest();banner('Quest accepted','♾️ Beast Hunter');showKael()}});
+/* progress only counts once accepted; older saves that already made progress count as accepted */
+{const _ba=bhAdvance;bhAdvance=function(){if(!bh().acc)return;return _ba.apply(this,arguments)}}
+{const _bg=CMD.bkGo;CMD.bkGo=function(){if(!bh().acc&&bh().st<4)return;return _bg.apply(this,arguments)}}
