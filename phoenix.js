@@ -99,12 +99,17 @@ function showSanctum(){const f=save.phf||0,q=save.phq,lv=save.lv,hasF=save.eq.fr
  <div class="acts"><button class="btn" data-c="close">Close</button></div>`,'sanct')}
 {const _on=openNpc;openNpc=function(n){if(n&&n.id==='ignara'){curNpc=n;return showSanctum()}return _on(n)}}
 const phtPool=()=>{const a=Object.keys(EN).filter(t=>{const e=EN[t];return!e.boss&&!e.sea&&!e.world&&!e.duel&&!e.title&&e.lv<=save.lv+2}).sort((x,y)=>EN[y].lv-EN[x].lv).slice(0,6);return a.length?a:Object.keys(EN).filter(t=>!EN[t].boss&&!EN[t].sea).slice(0,4)};
-function phtWave(){const w=PHT.wave,pl=phtPool(),ts=Array.from({length:4+w},()=>pick(pl));PHT.ms=ts.map(t=>{let x=PSC.x,y=PSC.y;for(let i=0;i<30;i++){x=PSC.x+R(-380,380);y=PSC.y+R(-260,260);if(walk(x,y)&&D(x,y,P.x,P.y)>180)break}const m=mk(t,x,y,PSANC.id,w===2);m.temp=1;m.aggro=1;m.n='Ash '+m.n;m.lv=Math.max(m.lv,save.lv);m.hp=m.max=Math.round(ehp(m.lv)*(w===2?2.2:1.4));mobs.push(m);burst(x,y,'#ff7a2a',14,1);return m});banner('🔥 Wave '+(w+1)+' / 3','Defeat the ash warriors')}
+const PHT_N=5;
+function phtSpawn1(t,w){let x=PSC.x,y=PSC.y;for(let i=0;i<30;i++){x=PSC.x+R(-380,380);y=PSC.y+R(-260,260);if(walk(x,y)&&D(x,y,P.x,P.y)>200)break}const el=w>=3&&Math.random()<.35;const m=mk(t,x,y,PSANC.id,el);m.temp=1;m.aggro=1;m.n='Ash '+m.n;m.lv=Math.max(m.lv,save.lv);m.hp=m.max=Math.round(ehp(m.lv)*(1.2+w*.25)*(el?1.6:1));mobs.push(m);burst(x,y,'#ff7a2a',14,1);addFx({k:'shock',x,y,r:70,dur:.4});PHT.ms.push(m);return m}
+function phtWave(){const w=PHT.wave,pl=phtPool();PHT.q=Array.from({length:4+w*2},()=>pick(pl));PHT.ms=[];PHT.gt=.3;PHT.st='fight';banner('🔥 Wave '+(w+1)+' / '+PHT_N,w===PHT_N-1?'Last wave — then the Phoenix awakens':'Ash warriors are coming in groups')}
 function phtBoss(){const base=Object.keys(EN).find(k=>EN[k].boss&&!EN[k].sea)||Object.keys(EN)[0];const m=mk(base,PSC.x,PSC.y-60,PSANC.id,0);const hp=Math.round(ehp(PHX_LV+2)*34);
  Object.assign(m,{phx:1,boss:1,n:'Eternal Phoenix',lv:PHX_LV+2,hp,max:hp,r:46,hx:PSC.x,hy:PSC.y,ar:760,ai:{t:2,k:0},reb:0,temp:1});mobs.push(m);PHT.boss=m;startArena(m);doCallout('THE ETERNAL PHOENIX','#ff7a2a');flash=.7;shake=16;SND4.roar();SFX2.phoenix(2)}
-function phtStart(){if(PHT||P.dead)return;CMD.close();PHT={wave:0,ms:[],boss:null,t:0};P.x=PSC.x-120;P.y=PSC.y+120;phtWave()}
+function phtStart(){if(PHT||P.dead)return;CMD.close();PHT={wave:0,ms:[],q:[],boss:null,t:0,st:'fight'};P.x=PSC.x-120;P.y=PSC.y+120;phtWave()}
 function phtFail(){if(!PHT)return;for(const m of PHT.ms)m.dead=1;if(PHT.boss){PHT.boss.dead=1;if(arena&&arena.m===PHT.boss)endArena()}PHT=null;setTimeout(()=>banner('The trial ended','Rest, then try again with Ember Sage Ignara'),2500)}
-function phtTick(dt){if(!PHT)return;PHT.t+=dt;if(!PHT.boss){if(PHT.ms.every(m=>m.dead)){PHT.wave++;if(PHT.wave<3)setTimeout(()=>{if(PHT)phtWave()},1200);else{PHT.boss=1;setTimeout(()=>{if(PHT)phtBoss()},1500)}PHT.ms=[]}}
+function phtTick(dt){if(!PHT)return;PHT.t+=dt;
+ if(PHT.st==='fight'){PHT.gt-=dt;const alive=PHT.ms.filter(m=>!m.dead).length;if(PHT.q.length&&(PHT.gt<=0||alive===0)&&alive<6){const n=Math.min(PHT.q.length,2+(PHT.wave>=2?1:0));for(let i=0;i<n;i++)phtSpawn1(PHT.q.shift(),PHT.wave);PHT.gt=3.2}
+  if(!PHT.q.length&&alive===0){PHT.wave++;if(PHT.wave<PHT_N){PHT.st='rest';PHT.rt=4;banner('✅ Wave '+PHT.wave+' cleared','Next wave in 4 seconds…')}else{PHT.st='boss';setTimeout(()=>{if(PHT)phtBoss()},1800);banner('🔥 All waves cleared!','The Eternal Phoenix rises…')}}}
+ else if(PHT.st==='rest'){PHT.rt-=dt;if(PHT.rt<=0)phtWave()}
  if(D(P.x,P.y,PSC.x,PSC.y)>1500&&!P.dead){phtFail();}}
 {const _um=upMob;upMob=function(m,dt){if(!m.phx)return _um.apply(this,arguments);if(m.dead)return;const ai=m.ai,low=m.hp/m.max<.5,dm=edmg(m.lv)*1.4;
  const ang=T*.6,tx=P.x+Math.cos(ang)*260,ty=P.y+Math.sin(ang)*170-40;m.x+=(tx-m.x)*Math.min(1,dt*1.6);m.y+=(ty-m.y)*Math.min(1,dt*1.6);m.face=Math.atan2(P.y-m.y,P.x-m.x);m.flash=Math.max(0,(m.flash||0)-dt);

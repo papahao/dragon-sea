@@ -66,7 +66,7 @@ function startIntro(fromTitle){document.body.classList.add('cin');P.di=99;cine={
 const ALLF=['flame','frost','gale','venom','quake','storm','shadow','magma','bubble','bloom','echo','dune','prism','orbit','chrono','celestial','abyss','wolf','dragon'];
 function upOpening(dt){const c=cine,t=c.t;
  const beats=[[.3,()=>tone(110,2,'sine',.06,20)],[5,()=>{tone(523,.3,'triangle',.05);tone(659,.3,'triangle',.04,0,.1)}],[13,()=>SND4.roar()],[15.6,()=>{SND4.roar();SND3.boom()}],[19.2,()=>SND4.thunder()],[21.6,()=>{SND4.thunder();SND4.roar()}],[25,()=>tone(55,3,'sawtooth',.06,-10)],[27.5,()=>{SND4.roar();SND3.boom()}],[29.5,()=>{SND3.boom();tone(220,1,'square',.04,110)}]];
- for(const[bt,f]of beats)if(at2(c,bt))f();if(t>5&&t<13){const i=Math.floor((t-5)/.38);if(i<ALLF.length&&at2(c,5+i*.38))tone(700+i*40,.06,'sine',.03)}
+ for(const[bt,f]of beats)if(at2(c,bt))f();if(t>5&&t<13){const i=Math.floor((t-5)/.38);if(i<ALLF.length&&at2(c,5+i*.3))tone(700+i*40,.06,'sine',.03)}
  for(const p of INP){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}INP=INP.filter(p=>p.l>0);
  if(t>=c.dur){cine=null;P.di=.5;document.body.classList.remove('cin');if(c.ft)showTitle();else{fade=1;setTimeout(()=>banner('Palm Cove','Talk to Old Fisher Tam by the dock — he has a job for you'),600)}}}
 const ip=(x,y,vx,vy,l,col,s)=>{if(INP.length<500)INP.push({x,y,vx,vy,l,m:l,col,s})};
@@ -79,7 +79,7 @@ function drawOpening(){const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600;
   g.strokeStyle='rgba(255,255,255,.25)';for(let i=0;i<12;i++){g.beginPath();g.moveTo((i*97+T*30)%W,sea+20+i*8);g.lineTo((i*97+T*30)%W+40,sea+20+i*8);g.stroke()}
   caption('DRAGON SEA','',0.6,4.8,cy-60*S,'#ffd23a',Math.min(72,W*.1));caption('Long ago, strange fruits washed up on the Sea of Isles…','',2,4.8,cy+10*S,'#f6ead0',Math.min(22,W*.032))}
  else if(t<13){caption('Each fruit grants one power. Eat it, and it is yours.','',5.1,12.8,H*.12);const cols=Math.min(7,Math.max(4,Math.floor(W/110))),rows=Math.ceil(ALLF.length/cols),cw=Math.min(120,W/cols),ch=Math.min(110,(H*.7)/rows),ox=cx-cw*cols/2+cw/2,oy=H*.24+ch*.5;
-  ALLF.forEach((id,i)=>{const ti=5.2+i*.38;if(t<ti)return;const k=Math.min(1,(t-ti)*3),it=ITEMS[id],x=ox+(i%cols)*cw,y=oy+Math.floor(i/cols)*ch;g.globalAlpha=k;fruitAura(x,y-8,14*S,id,T);fruitModel(x,y-8-(1-k)*20,14*S,id,T);label(x,y+20*S,it.name.replace(' Fruit',''),RAR[it.rar].c,Math.max(10,12*S));g.globalAlpha=1})}
+  ALLF.forEach((id,i)=>{const ti=5.2+i*.3;if(t<ti)return;const k=Math.min(1,(t-ti)*3),it=ITEMS[id],x=ox+(i%cols)*cw,y=oy+Math.floor(i/cols)*ch;g.globalAlpha=k;fruitAura(x,y-8,14*S,id,T);fruitModel(x,y-8-(1-k)*20,14*S,id,T);label(x,y+20*S,it.name.replace(' Fruit',''),RAR[it.rar].c,Math.max(10,12*S));g.globalAlpha=1})}
  else if(t<19){const k=t-13;if(k<2.6){const r=(40+k*12)*S;for(let i=0;i<3;i++)ip(cx+R(-r,r),cy+R(-r,r),R(-40,40),R(-120,-40),.8,pick(['#ff5a1f','#ffd23a']),R(2,5));fruitAura(cx,cy,r*.6,'dragon',T);fruitModel(cx,cy,r*.6,'dragon',T);caption('But one fruit is stronger than all the rest…','',13.1,15.5,H*.15)}
   else{if(k<2.8){g.fillStyle=`rgba(255,240,200,${1-(k-2.6)*5})`;g.fillRect(0,0,W,H)}g.save();g.translate(cx,cy+30*S);g.scale(2.2*S,2.2*S);const oz=P.z;P.z=0;drawWestDragon(0,0);P.z=oz;g.restore();for(let i=0;i<4;i++)ip(cx+R(-200,200)*S,cy+R(-80,120)*S,R(-30,30),R(-160,-60),1,pick(['#ff5a1f','#ffb347','#ffd23a']),R(2,6));
    caption('THE DRAGON FRUIT','Mythic · transform into a full dragon',15.7,18.9,H*.14,'#ff7a2a')}}

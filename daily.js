@@ -68,7 +68,7 @@ function achCheck(quiet){dlInit();const got=[];for(const a of ACH){if(save.ach[a
  if(!got.length)return;store();
  if(quiet&&got.length>1){notify('🏆',`You've already earned ${got.length} achievements! Rewards added.`,'#ffd23a');return}
  for(const a of got){notify(a.ic,'Achievement: '+a.n+(a.rew.c?' · +'+a.rew.c.toLocaleString()+' coins':''),'#ffd23a');if(!quiet)banner('🏆 '+a.n,a.d+(a.title?' · New title: '+a.title:''))}}
-const myTitles=()=>{const t=ACH.filter(a=>a.title&&save.ach[a.id]).map(a=>a.title);for(const x of['Dragonslayer Supreme','Master Explorer'])if(save.title===x||save.titles&&save.titles[x])t.push(x);return[...new Set(t)]};
+const myTitles=()=>{const t=ACH.filter(a=>a.title&&save.ach[a.id]).map(a=>a.title);for(const x of['Dragonslayer Supreme','Master Explorer','Beast Hunter'])if(save.title===x||save.titles&&save.titles[x])t.push(x);return[...new Set(t)]};
 function showAch(){dlInit();const n=Object.keys(save.ach).length,ts=myTitles();
  open(`${tabs('ach')}<h2>🏆 Achievements <small>${n} / ${ACH.length}</small></h2>
  <div class="row"><div><b>Your title</b><small>Shown above your character in multiplayer.</small></div><select class="adin" id="ttlSel" style="max-width:220px"><option value="">None</option>${ts.map(t=>`<option ${save.showTitle===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
