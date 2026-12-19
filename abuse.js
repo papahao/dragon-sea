@@ -2,9 +2,9 @@
 const AB={x2:0,spd:0,spdM:1,money:0,party:0,wx:null};const COINR=[],CONF=[];
 const abNow=()=>performance.now();
 const AB_NAMES={money:'💰 Money Rain',fruit:'🍎 Fruit Rain',x2:'⭐ Double XP & Drops',boss:'🐉 Giant Boss',blood:'🌕 Blood Moon',meteor:'☄️ Meteor Storm',invasion:'🏴‍☠️ Pirate Invasion',night:'🌙 Night',day:'☀️ Day',wx:'⛈️ Weather',speed:'⚡ Speed Frenzy',party:'🎉 Party Time',say:'📢 Announcement'};
-function abRun(k,o,from){o=o||{};const who=from&&from!==MPS.code?fName(from):'The admin';
+function abRun(k,o,from){o=o||{};const nm=(typeof mpClean==='function'?mpClean(o.by,20):String(o.by||'').slice(0,20))||(from?fName(from):'')||'?',role=o.role==='Tester'?'Tester':'Admin',who=role+' '+nm;AB.by=who;
  if(k==='say'){const t=typeof mpClean==='function'?mpClean(o.t,90):String(o.t||'').slice(0,90);if(!t)return;banner('📢 '+t,'— '+who);if(typeof mpLine==='function'&&typeof MP!=='undefined'&&MP.on)mpLine('<b style="color:#ffd23a">📢 '+esc(who)+':</b> '+esc(t),'');tone(660,.3,'triangle',.05,200);return}
- if(k!=='party')banner('👑 ADMIN ABUSE!',AB_NAMES[k]+' · started by '+who);else banner('🎉 PARTY TIME!','started by '+who);
+ if(k!=='party')banner('👑 ADMIN ABUSE!',AB_NAMES[k]+' · started by '+who);else banner('🎉 PARTY TIME!','started by '+who);if(typeof mpLine==='function'&&typeof MP!=='undefined'&&MP.on)mpLine('<b style="color:#ffd23a">'+AB_NAMES[k]+'</b> started by <b>'+esc(who)+'</b>','');
  SFX.quest&&SFX.quest();flash=Math.max(flash,.25);
  if(k==='money'){AB.money=abNow()+30000}
  else if(k==='fruit'){const n=Math.max(1,Math.min(5,o.n|0||3));for(let i=0;i<n;i++)setTimeout(()=>{let x=P.x,y=P.y;for(let t=0;t<30;t++){x=P.x+R(-260,260);y=P.y+R(-200,200);if(walk(x,y))break}if(walk(x,y))dropFruit(x,y,1);else if(typeof dropFruitSea==='function')dropFruitSea({x:P.x,y:P.y})},400*i)}
@@ -17,7 +17,7 @@ function abRun(k,o,from){o=o||{};const who=from&&from!==MPS.code?fName(from):'Th
  else if(k==='wx'){const w=['rain','fog','storm','clear'].includes(o.w)?o.w:'storm';AB.wx={k:w,until:abNow()+240000}}
  else if(k==='speed'){AB.spd=abNow()+60000;AB.spdM=2}
  else if(k==='party'){const act=AB.spd>abNow()&&AB.spdM>1.3;AB.party=abNow()+30000;AB.spd=Math.max(AB.spd,abNow()+30000);if(!act)AB.spdM=1.3}}
-function abStart(k,o){if(typeof inParty==='function'&&inParty())mpParty({t:'ab',k,o:o||{}});abRun(k,o,MPS.code)}
+function abStart(k,o){o=Object.assign({},o||{});o.by=String((typeof MPS!=='undefined'&&MPS.name)||'').slice(0,20);o.role=(typeof ADM!=='undefined'&&ADM.tester)?'Tester':'Admin';if(typeof inParty==='function'&&inParty())mpParty({t:'ab',k,o});abRun(k,o,MPS.code)}
 /* forced weather */
 if(typeof wxNow==='function'){const _wx=wxNow;wxNow=function(){if(AB.wx&&abNow()<AB.wx.until)return AB.wx.k;return _wx.apply(this,arguments)}}
 /* double xp & drops */
@@ -38,7 +38,7 @@ let abPx=0,abPy=0,coinT=0,fwT=0;
 {const _dP=drawP;drawP=function(){try{for(const c of COINR){if(!vis(c.x,c.y,40))continue;if(c.z<200)shd(c.x,c.y+6,8*(1-c.z/400),3);const y=c.y-c.z,w=Math.abs(Math.cos(c.t*6))*8+2;g.fillStyle='#f2c14e';g.beginPath();g.ellipse(c.x,y,w,9,0,0,6.28);g.fill();g.strokeStyle='#a8823a';g.lineWidth=1.5;g.stroke()}}catch(e){}_dP.apply(this,arguments);try{for(const c of CONF){g.save();g.translate(c.x,c.y);g.rotate(c.r);g.fillStyle=c.c;g.fillRect(-c.s/2,-c.s/4,c.s,c.s/2);g.restore()}}catch(e){}}}
 /* timer pill for x2 / money / speed */
 {const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(!gameOn||cine)return;const now=abNow(),L=[];if(now<AB.x2)L.push('⭐ ×2 XP & drops '+Math.ceil((AB.x2-now)/1000)+'s');if(now<AB.money)L.push('💰 Money rain '+Math.ceil((AB.money-now)/1000)+'s');if(now<AB.spd)L.push('⚡ Speed '+Math.ceil((AB.spd-now)/1000)+'s');if(!L.length)return;
- g.font='800 13px Nunito,sans-serif';const t=L.join('  ·  '),w=g.measureText(t).width+24,x=W/2-w/2,y=H-(touch?236:212);g.fillStyle='rgba(60,30,0,.85)';rr(x,y,w,26,13);g.fill();g.strokeStyle='#ffd23a';g.lineWidth=1.5;rr(x,y,w,26,13);g.stroke();g.fillStyle='#ffd23a';g.textAlign='center';g.fillText(t,W/2,y+17.5);g.textAlign='left'}catch(e){}}}
+ g.font='800 13px Nunito,sans-serif';if(AB.by)L.push('by '+AB.by);const t=L.join('  ·  '),w=g.measureText(t).width+24,x=W/2-w/2,y=H-(touch?236:212);g.fillStyle='rgba(60,30,0,.85)';rr(x,y,w,26,13);g.fill();g.strokeStyle='#ffd23a';g.lineWidth=1.5;rr(x,y,w,26,13);g.stroke();g.fillStyle='#ffd23a';g.textAlign='center';g.fillText(t,W/2,y+17.5);g.textAlign='left'}catch(e){}}}
 /* network */
 {const _rv=mpRecv;mpRecv=function(code,d){if(d&&d.t==='pb'&&d.m&&d.m.t==='ab'){if(isHost()&&MP.members[code])mpBroadcast({t:'pb',fr:code,m:d.m},code);else if(MP.host!==code)return;const k=String(d.m.k||'');if(AB_NAMES[k])try{abRun(k,d.m.o||{},String(d.fr||code))}catch(e){}return}return _rv.apply(this,arguments)}}
 /* admin panel section */
