@@ -196,3 +196,26 @@ const pfOn=()=>P.form&&P.form.id==='phoenix'&&!P.dead;
 {const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){if(pfOn()&&src&&src.id==='phoenix'&&m&&!m.pvp)arguments[1]=dmg*1.5;return _dd.apply(this,arguments)}}
 {const _im2=inMul;inMul=function(e){return _im2(e)*(pfOn()?.6:1)}}
 {let px=0,py=0;const _u=update;update=function(dt){px=P.x;py=P.y;_u(dt);try{if(pfOn()&&!cine&&!P.sail){const dx=(P.x-px)*.7,dy=(P.y-py)*.7;if(Math.hypot(dx,dy)<80&&walk(P.x+dx,P.y+dy)){P.x+=dx;P.y+=dy}if(P.moving&&Math.random()<dt*25)part(P.x+R(-20,20),P.y-30+R(-10,10),R(-60,60),R(-40,40),.5,pick(PHX_COL),R(3,7))}}catch(e){}}}
+/* v61: extra-flashy Phoenix moves (normal + Phoenix Form) */
+let PGLOW=0;
+FX2.prays=(o,p,a)=>{const n=o.n||14;for(let k=0;k<n;k++){const b=k/n*6.283+o.rot,r0=o.r*.2,r1=o.r*(.4+p*.9);g.strokeStyle=k%2?`rgba(255,246,200,${a*.8})`:`rgba(255,170,60,${a*.7})`;g.lineWidth=(k%2?3:6)*a+1;g.beginPath();g.moveTo(o.x+Math.cos(b)*r0,o.y+Math.sin(b)*r0*.7);g.lineTo(o.x+Math.cos(b)*r1,o.y+Math.sin(b)*r1*.7);g.stroke()}};
+FX2.phalo=(o,p,a)=>{for(let k=0;k<3;k++){const r=o.r*(.5+p*.7)+k*14;g.strokeStyle=`rgba(255,${230-k*30},${150-k*40},${a*(1-k*.25)})`;g.lineWidth=5-k;g.beginPath();g.ellipse(o.x,o.y-o.h*p,r,r*.35,0,0,6.28);g.stroke()}};
+FX2.pwings=(o,p,a)=>{g.save();g.translate(o.x,o.y);g.globalAlpha=a*.85;for(const sd of[-1,1]){g.save();g.scale(sd,1);const s=o.s*(.8+p*.5);const wg=g.createLinearGradient(0,0,90*s,-60*s);wg.addColorStop(0,'rgba(255,120,40,.9)');wg.addColorStop(1,'rgba(255,246,200,0)');g.fillStyle=wg;g.beginPath();g.moveTo(0,-10);g.bezierCurveTo(40*s,-90*s,110*s,-70*s,130*s,-20*s);g.bezierCurveTo(90*s,-30*s,60*s,-5*s,0,8);g.fill();g.restore()}g.restore();g.globalAlpha=1};
+function pSpark(x,y,n,sp,up){for(let i=0;i<n;i++){const b=R(0,6.28),s=R(sp*.3,sp);part(x,y,Math.cos(b)*s,Math.sin(b)*s*.7-(up||0),R(.4,.9),pick(PHX_COL),R(3,8))}}
+{const _r3=runAct2;runAct2=function(a,id,dmgBase,src,face){const r=_r3.apply(this,arguments);if(!r||id!=='phoenix')return r;const form=P.form&&P.form.id==='phoenix',K=form?1.6:1;try{
+ switch(a.k){
+ case'pclaw':addFx({k:'pclawfx',x:P.x,y:P.y,a:face,r:a.rg*1.15,w:a.w,dur:.3});pSpark(P.x+Math.cos(face)*a.rg*.8,P.y+Math.sin(face)*a.rg*.8,8,180,60);addFx({k:'impact',x:P.x+Math.cos(face)*a.rg*.8,y:P.y+Math.sin(face)*a.rg*.8,s:20,col:'#ffd23a',dur:.22});break;
+ case'pfeath':addFx({k:'pwings',x:P.x,y:P.y-10,s:.8,dur:.45});addFx({k:'prays',x:P.x,y:P.y,r:140,n:12,rot:face,dur:.35});pSpark(P.x,P.y,18,260,40);PGLOW=Math.max(PGLOW,.25);break;
+ case'pdive':{const sx=P.x,sy=P.y;addFx({k:'ppillar',x:sx,y:sy,r:70*K,dur:.7});addFx({k:'pwings',x:sx,y:sy-20,s:1.1*K,dur:.6});pSpark(sx,sy,24,240,200);
+  after((P.leap&&P.leap.dur)||.65,()=>{addFx({k:'prays',x:P.x,y:P.y,r:(a.r||170)*1.6,n:18,rot:R(0,6),dur:.6});addFx({k:'pnova',x:P.x,y:P.y,r:(a.r||170)*2,dur:.8});addFx({k:'ppillar',x:P.x,y:P.y,r:(a.r||170)*.5,dur:1});pSpark(P.x,P.y,50*K|0,520,120);PGLOW=Math.max(PGLOW,.55*K)});break}
+ case'pheal':addFx({k:'phalo',x:P.x,y:P.y,r:(a.r||240)*.45,h:90,dur:1.2});addFx({k:'prays',x:P.x,y:P.y,r:(a.r||240)*1.2,n:16,rot:T,dur:.8});addFx({k:'pwings',x:P.x,y:P.y-14,s:1.2*K,dur:.9});pSpark(P.x,P.y,40,300,260);PGLOW=Math.max(PGLOW,.4);break;
+ case'pwing':addFx({k:'pwingfx',x:P.x,y:P.y,ang:face,rg:(a.rg||310)*1.2,w:(a.w||1.1)*1.1,dur:.6});addFx({k:'pwings',x:P.x,y:P.y-10,s:1.3,dur:.5});for(let i=0;i<30;i++){const b=face+R(-a.w,a.w),d=R(.3,1)*a.rg;part(P.x+Math.cos(b)*d,P.y+Math.sin(b)*d,Math.cos(b)*300,Math.sin(b)*300,.6,pick(PHX_COL),R(4,8))}PGLOW=Math.max(PGLOW,.3);break;
+ case'pbarr':addFx({k:'prays',x:P.x,y:P.y,r:220,n:20,rot:T,dur:.6});addFx({k:'pwings',x:P.x,y:P.y-30,s:1.6,dur:.8});PGLOW=Math.max(PGLOW,.45);break;
+ case'psuper':break;
+ case'proj':if(form){addFx({k:'pnova',x:P.x+Math.cos(face)*30,y:P.y+Math.sin(face)*30,r:60,dur:.25});pSpark(P.x+Math.cos(face)*24,P.y+Math.sin(face)*24,6,160,20)}break}}catch(e){}return r}}
+/* form M1 fireballs go through runAct's generic 'proj' (not runAct2), so add their flash on the M1 itself */
+{const _m1=useM1;useM1=function(){const t0=P.atkT;_m1.apply(this,arguments);if(P.atkT>t0&&P.form&&P.form.id==='phoenix'){const f=P.face;addFx({k:'pnova',x:P.x+Math.cos(f)*34,y:P.y-30+Math.sin(f)*34,r:70,dur:.25});pSpark(P.x+Math.cos(f)*30,P.y-30+Math.sin(f)*30,8,200,20)}}}
+/* bigger glow on Phoenix Form fireballs */
+{const _pf=VIS3.pfire;VIS3.pfire=(p,a)=>{const gr=g.createRadialGradient(p.x,p.y,1,p.x,p.y,p.r*4);gr.addColorStop(0,'rgba(255,240,180,.55)');gr.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=gr;g.fillRect(p.x-p.r*4,p.y-p.r*4,p.r*8,p.r*8);_pf(p,a)}}
+/* warm screen glow on big Phoenix moves, and a soft aura while transformed */
+{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(PGLOW>0||(P.form&&P.form.id==='phoenix')){const k=PGLOW+(P.form&&P.form.id==='phoenix'?.12+.04*Math.sin(T*4):0);const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,'rgba(255,170,60,0)');gr.addColorStop(1,`rgba(255,140,40,${Math.min(.5,k)})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}PGLOW=Math.max(0,PGLOW-dt*1.4)}catch(e){}}}

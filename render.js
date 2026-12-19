@@ -231,7 +231,7 @@ function drawWorld(){
 
 /* ---------- HUD ---------- */
 function bar(x,y,w,h,f,c,bg='rgba(0,0,0,.55)'){g.fillStyle=bg;rr(x,y,w,h,h/2);g.fill();if(f>0){g.fillStyle=c;rr(x,y,Math.max(h,w*Math.min(1,f)),h,h/2);g.fill()}}
-function iconAt(x,y,r,id){const it=ITEMS[id];C(x,y,r,'rgba(6,26,41,.9)');g.strokeStyle=RAR[it.rar].c;g.lineWidth=2.5;g.beginPath();g.arc(x,y,r,0,6.28);g.stroke();
+function iconAt(x,y,r,id){const it=ITEMS[id];if(!it)return;C(x,y,r,'rgba(6,26,41,.9)');g.strokeStyle=RAR[it.rar].c;g.lineWidth=2.5;g.beginPath();g.arc(x,y,r,0,6.28);g.stroke();
  if(it.type==='fruit')drawFruit(x,y+2,r*.5,id);
  else if(it.type==='sword'){g.save();g.translate(x,y);g.rotate(-.8);g.fillStyle=it.col;g.fillRect(-r*.15,-r*.75,r*.3,r*1.1);g.fillStyle='#f2c14e';g.fillRect(-r*.35,r*.3,r*.7,r*.15);g.fillStyle='#4a2a14';g.fillRect(-r*.1,r*.45,r*.2,r*.3);g.restore()}
  else if(it.type==='gun'){g.fillStyle=it.col;g.fillRect(x-r*.55,y-r*.25,r*1.1,r*.3);g.fillStyle='#4a2a14';g.fillRect(x-r*.5,y,r*.3,r*.5)}
