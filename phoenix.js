@@ -188,3 +188,11 @@ setInterval(()=>{try{const b=document.getElementById('tT');if(!b||!save)return;i
 Object.assign(CMD,{admPhxGive:()=>{CMD.close();dropFruit(P.x+40,P.y,0,'phoenix')},admPhxAwk:()=>{save.pawk=save.pawk?0:1;save.pawkN=save.pawk?4:undefined;store();notify('🔥',save.pawk?'Phoenix awakened':'Phoenix unawakened','#ffb02e')},
  admPhxGo:()=>{CMD.close();P.sail=0;P.fly=null;P.x=PSC.x-200;P.y=PSC.y+150},admPhxFth:()=>{save.phf=(save.phf||0)+7;store();notify('🪶','+7 feathers','#ffb02e')},
  admCombo:()=>{CMD.close();const ks=Object.keys(COMBOS);const id=ks[(save.combosN||0)%ks.length];cbFire(id,P.x+Math.cos(P.face)*160,P.y+Math.sin(P.face)*160,MPS.code,1)}});
+/* v61: stronger, faster Phoenix Form */
+PF_SK[0].cd=4;PF_SK[1].cd=5;PF_SK[2].cd=10;PF_SK[3].cd=30;PF_M1.d=1.9;PF_M1.spd=820;PF_M1.boom=90;
+PF_SK.forEach(s=>s.a.forEach(a=>{if(a.d)a.d*=1.35}));
+{const _sf2=startForm;startForm=function(id,dur){if(id==='phoenix')dur=30;_sf2.call(this,id,dur);if(id==='phoenix'&&ITEMS.phoenix)ITEMS.phoenix.cd=.22}}
+const pfOn=()=>P.form&&P.form.id==='phoenix'&&!P.dead;
+{const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){if(pfOn()&&src&&src.id==='phoenix'&&m&&!m.pvp)arguments[1]=dmg*1.5;return _dd.apply(this,arguments)}}
+{const _im2=inMul;inMul=function(e){return _im2(e)*(pfOn()?.6:1)}}
+{let px=0,py=0;const _u=update;update=function(dt){px=P.x;py=P.y;_u(dt);try{if(pfOn()&&!cine&&!P.sail){const dx=(P.x-px)*.7,dy=(P.y-py)*.7;if(Math.hypot(dx,dy)<80&&walk(P.x+dx,P.y+dy)){P.x+=dx;P.y+=dy}if(P.moving&&Math.random()<dt*25)part(P.x+R(-20,20),P.y-30+R(-10,10),R(-60,60),R(-40,40),.5,pick(PHX_COL),R(3,7))}}catch(e){}}}
