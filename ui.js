@@ -179,7 +179,7 @@ function loop(now){combatBtns();let dt=Math.min(.05,(now-last)/1000);last=now;
   let tx=P.x,ty=P.y,tz=P.sail?.78:1;if(cine){const m=cine.m||P;if(cine.k==='ult'){tz=cine.t<1.55?1.3:1.05;ty=P.y-30}else{if(cine.k==='death'||cine.t<cine.dur-.6){tx=m.x;ty=m.y-(m.isDragon?40:0)}tz=1.15}}
   const k=Math.min(1,dt*(cine?3:8));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;cam.zk=cam.zk||1;cam.zk+=(1-cam.zk)*Math.min(1,dt*1.5);cam.z+=(tz*cam.zk-cam.z)*Math.min(1,dt*4)}
  shake*=Math.exp(-9*dt);if(shake<.3)shake=0;if(fade>0)fade=Math.max(0,fade-dt*1.6);if(flash>0)flash=Math.max(0,flash-dt*1.5);
- const shm=typeof shkM==='function'?shkM():1,zz=Z*cam.z,sx=(Math.random()-.5)*shake*shm,sy=(Math.random()-.5)*shake*shm;
+ const shm=typeof shkM==='function'?shkM():1,zz=Z*cam.z,sx=(Math.sin(T*53)+Math.sin(T*31.7)*.6)*.55*shake*shm,sy=(Math.cos(T*47)+Math.sin(T*27.3)*.6)*.55*shake*shm;
  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);g.setTransform(DPR*zz,0,0,DPR*zz,DPR*(W/2-cam.x*zz+sx),DPR*(H/2-cam.y*zz+sy));
  drawWorld();g.setTransform(DPR,0,0,DPR,0,0);drawWeather(dt);drawTimeStop();drawInk();if(!cine)hud();drawCine();if(touch)touchUi();
  if(fade>0){g.fillStyle=`rgba(6,26,41,${fade})`;g.fillRect(0,0,W,H)}if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*.8})`;g.fillRect(0,0,W,H)}
