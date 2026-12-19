@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dragon Sea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: adventurous, warm, toy-like pirate RPG
+IDEA: a sea chart come alive at dusk
+PICTURE: the playable open sea itself, edge to edge
+COLOUR and TYPE: night ocean, treasure gold, ember red; Pirata One for names, Nunito for UI
+LAYOUT: thin top bar, game fills the rest, menus as wooden panels */
+:root{color-scheme:dark;--deep:#061a29;--gold:#f2c14e;--ember:#ff5a36;--ink:#f6ead0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{height:44px;display:flex;align-items:center;gap:16px;padding:0 max(2vw,12px);background:linear-gradient(#123b57,#0b2a3f);border-bottom:2px solid #f2c14e55}
+header h1{margin:0;font:400 28px/1 'Pirata One',serif;color:var(--gold);white-space:nowrap}
+header p{margin:0 0 0 auto;font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch header p{display:none}
+#wrap{position:relative;height:calc(100dvh - 44px);min-height:340px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#menu{position:absolute;top:186px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:2}
+#menu button{min-height:36px;padding:0 12px;border-radius:18px;border:2px solid #f2c14e88;background:#061a29d0;color:var(--ink);font:800 13px Nunito,sans-serif;cursor:pointer}
+#menu button:focus-visible{outline:3px solid #fff}#menu button.lock{opacity:.45;border-color:#ff6b5b;text-decoration:line-through}
+.cwarn{background:#7a1a1a;border:1px solid #ff6b5b;border-radius:8px;padding:8px 12px;font-weight:800}
+@media(max-width:640px){#menu{top:150px;right:10px}#menu button{min-height:34px;padding:0 10px;font-size:12px}}
+</style>
+<header><h1>Dragon Sea</h1><p>Follow the compass · WASD move · Click attack · Z X C V skills · F fly · R potion · 1–4 switch · Space dash · E interact · I bag · P stats · U perks (locked in combat) · L quests · M map</p></header>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="menu"><button data-c="inv">Bag</button><button data-c="stats">Stats</button><button data-c="perks">Perks</button><button data-c="quests">Quests</button><button data-c="map">Map</button><button data-c="settings" title="Settings">⚙️</button></div>
+<style>
+#tc{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:250px;height:250px;display:none;z-index:3;pointer-events:none}
+body.touch #tc{display:block}
+.tb{position:absolute;pointer-events:auto;width:56px;height:56px;border-radius:50%;border:2px solid #ffffff66;color:#fff;font:800 15px Nunito,sans-serif;background:conic-gradient(#000b calc(var(--p,0)*1turn),#0007 0);touch-action:none;padding:0}
+#tA{right:0;bottom:0;width:88px;height:88px;border-color:var(--gold);background:conic-gradient(#000b calc(var(--p,0)*1turn),#f2c14ee0 0);color:#2e1c0f;font-size:16px}
+#tZ{right:98px;bottom:2px}#tV{right:160px;bottom:112px}#tF{right:54px;bottom:160px;width:50px;height:50px;font-size:12px;border-color:#bfe9ff}#tX{right:92px;bottom:66px}#tC{right:40px;bottom:100px}
+#tD{right:0;bottom:162px;width:50px;height:50px;font-size:12px}#tP{right:156px;bottom:0;width:50px;height:50px;font-size:11px}
+#tL{right:152px;bottom:60px;width:auto;min-width:56px;height:40px;border-radius:20px;padding:0 10px;font-size:12px;background:#061a29d0;border-color:var(--gold)}
+#tE{right:60px;bottom:214px;display:none;width:auto;min-width:76px;height:46px;padding:0 14px;border-radius:30px;background:var(--gold);color:#2e1c0f;border-color:#fff}
+</style>
+<div id="tc"><button class="tb" id="tE" data-t="act">Talk</button><button class="tb" id="tD" data-t="dash">Dash</button><button class="tb" id="tC" data-t="c">C</button><button class="tb" id="tX" data-t="x">X</button><button class="tb" id="tZ" data-t="z">Z</button><button class="tb" id="tV" data-t="v">V</button><button class="tb" id="tF" data-t="fly">Fly</button><button class="tb" id="tL" data-t="slot">Slot</button><button class="tb" id="tP" data-t="pot">Potion</button><button class="tb" id="tA" data-t="atk">Attack</button></div>
+<style>
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#061a29b8;z-index:5}
+.ov.on{display:flex}
+.pn{width:min(640px,100%);max-height:100%;overflow:auto;background:linear-gradient(#4a2e1a,#2e1c0f);border:3px solid var(--gold);border-radius:14px;padding:20px;box-shadow:0 20px 60px #000a;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+.pn h2{margin:0 0 6px;font:400 40px/1.05 'Pirata One',serif;color:var(--gold);text-wrap:balance}.pn h2.big{font-size:52px}
+.pn h3{margin:16px 0 8px;font:800 15px Nunito,sans-serif;color:var(--gold)}.pn h3 small{color:var(--ink);opacity:.7;font-weight:600}
+.pn p{margin:0 0 12px}.mut{opacity:.8;font-size:14px}.gold{color:var(--gold)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#0003;margin-bottom:8px}
+.row b{line-height:1.25}.row small{display:block;opacity:.85;font-size:13px;line-height:1.35;margin-top:2px}
+.row>div{flex:1}.row.lkr{opacity:.55}
+.bs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none!important}
+.btn{font:800 14px Nunito,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--gold);color:#2e1c0f;cursor:pointer;white-space:nowrap;flex:none}
+.btn:disabled{background:#6e5f45;color:#2e1c0f;cursor:default}.btn.alt{background:transparent;color:var(--gold);border:2px solid var(--gold)}.btn.alt:disabled{opacity:.45}
+.btn:focus-visible,.tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0 0 10px}.keys b{color:var(--gold);white-space:nowrap}
+.tabs,.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{min-height:38px;padding:0 14px;border-radius:19px;border:2px solid #f2c14e77;background:transparent;color:var(--ink);font:800 13px Nunito,sans-serif;cursor:pointer}
+.tab.on{background:var(--gold);color:#2e1c0f;border-color:var(--gold)}.tab.x{margin-left:auto}
+.ic{display:inline-block;flex:none;border-radius:50%;width:34px;height:34px;background:radial-gradient(circle at 35% 35%,#fff6 0 18%,transparent 20%),var(--c);border:3px solid var(--r);box-shadow:inset -4px -4px 0 #0003;vertical-align:middle}
+.ic-sword{border-radius:8px;background:linear-gradient(135deg,transparent 42%,var(--c) 43% 57%,transparent 58%),#061a29}
+.ic-gun{border-radius:8px;background:linear-gradient(transparent 38%,var(--c) 39% 58%,transparent 59%),#061a29}
+.ic-style{border-radius:12px}
+.rar{font-weight:800;font-size:13px}
+.sk{margin:6px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.35}.sk li{margin:3px 0}.sk li b{color:var(--gold)}.sk li.lk{opacity:.6}.sk em{font-style:normal;color:#ffb36b}.sk .num{display:block;color:#9fe0ff;font-size:12px;font-weight:800}
+.tag{font:800 12px Nunito,sans-serif;padding:4px 10px;border-radius:12px;background:#f2c14e33;color:var(--gold);white-space:nowrap}.tag.done{background:#7dff8a22;color:#9be15d}
+.reelbox{position:relative;overflow:hidden;border-radius:12px;background:#140a24;border:3px solid #c56bff;margin:6px 0 12px;height:76px}.reel{display:flex;padding:10px 0;will-change:transform}.cell{flex:none;width:68px;display:flex;justify-content:center}.cell.win .ic{transform:scale(1.25);box-shadow:0 0 0 4px #ffd23a,0 0 24px #ffd23a}.pin{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd23a;box-shadow:0 0 8px #ffd23a}
+.odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.odd{background:#0003;border-radius:10px;padding:8px 10px}.odd span{float:right;font-weight:800}.odd small{display:block;font-size:12px;opacity:.8;line-height:1.3}
+.fp{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:800;margin:4px 0}.fp .good{color:#9be15d}.fp .bad{color:#ff8a7a}.row.on{outline:2px solid #f2c14e88}
+.adin{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid #f2c14e88;background:#1a0f08;color:#f6ead0;flex:1;min-width:0;width:100%}.adin.sm{flex:0 0 90px;width:90px}.adr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.adr .btn{flex:none}
+.mapc{width:100%;display:block;border-radius:10px;border:2px solid #f2c14e55}
+@media(max-width:520px){.row{flex-wrap:wrap}.bs{width:100%;justify-content:flex-start}.pn{padding:16px}.pn h2{font-size:32px}}
+</style>
+<div class="ov" id="ov"><div class="pn" id="pn"></div></div>
+</div>
+<script src="data.js"></script>
+<script src="savekeep.js"></script>
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="fx.js"></script>
+<script src="anim.js"></script>
+<script src="fruits2.js"></script>
+<script src="quests2.js"></script>
+<script src="secrets.js"></script>
+<script src="perks.js"></script>
+<script src="bosses.js"></script>
+<script src="sea.js"></script>
+<script src="fruits3.js"></script>
+<script src="fruits4.js"></script>
+<script src="dragon2.js"></script>
+<script src="raid.js"></script>
+<script src="dragon3.js"></script>
+<script src="fruitart.js"></script>
+<script src="bosses2.js"></script>
+<script src="raid2.js"></script>
+<script src="ascend.js"></script>
+<script src="polish.js"></script>
+<script src="polish2.js"></script>
+<script src="weapons.js"></script>
+<script src="merchant.js"></script>
+<script src="ui.js"></script>
+<script src="admin.js"></script>
+<script src="settings.js"></script>
+<script src="potions.js"></script>
+<script src="voyage.js"></script>
+<script src="explore.js"></script>
+<script src="waterwalk.js"></script>
+<script src="notify.js"></script>
+<script src="kitsune.js"></script>
+<script src="cataclysm.js"></script>
+<script src="raidprog.js"></script>
+<script src="kitwhisper.js"></script>
+<script src="layout.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="mp.js"></script>
+<script src="daily.js"></script>
+<script src="world.js"></script>
+<script src="coop.js"></script>
+<script src="arena.js"></script>
+<script src="pets.js"></script>
+<script src="phoenix.js"></script>
+<script src="boatshare.js"></script>
+</body></html>
