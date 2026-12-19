@@ -1,6 +1,6 @@
 /* Dragon Sea — tester panel: a second passcode that opens a small panel with only simple test tools */
 const TST_H=4895942568747876;
-document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='admf')return;const v=(document.getElementById('admpw')||{}).value||'';if(cyrb53(v.trim())!==TST_H)return;e.preventDefault();e.stopImmediatePropagation();ADM.tester=1;showTester()},true);
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='admf')return;const v=(document.getElementById('admpw')||{}).value||'';if(cyrb53(v.replace(/\s+/g,'').toLowerCase())!==TST_H)return;e.preventDefault();e.stopImmediatePropagation();ADM.tester=1;showTester()},true);
 {const _oa=openAdmin;openAdmin=function(){if(ADM.tester&&!ADM.on&&menu!=='title')return showTester();return _oa.apply(this,arguments)}}
 let tstMsg='';
 function showTester(m){if(m!==undefined)tstMsg=m;const isl=IS.filter(I=>!I.raid&&!I.secret);

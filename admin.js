@@ -3,8 +3,8 @@ const ADM={on:0,god:0,ohk:0,ts:1,moves:0};
 const ADM_H=2480550522417146;
 const cyrb53=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
 function openAdmin(){if(menu==='title')return;if(ADM.on)return showAdmin();
- open(`<h2>Locked</h2><p class="mut">Enter passcode.</p><form id="admf"><input id="admpw" type="password" inputmode="numeric" autocomplete="off" class="adin" aria-label="Passcode"><div class="acts"><button class="btn" type="submit">Unlock</button><button class="btn alt" type="button" data-c="close">Cancel</button></div></form>`,'admlogin');
- const f=document.getElementById('admf');f.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('admpw').value.trim();if(cyrb53(v)===ADM_H){ADM.on=1;showAdmin()}else{document.getElementById('admpw').value='';text(P.x,P.y-50,'Wrong passcode','#ff8a7a',14)}});
+ open(`<h2>Locked</h2><p class="mut">Enter passcode.</p><form id="admf"><input id="admpw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" class="adin" aria-label="Passcode"><div class="acts"><button class="btn" type="submit">Unlock</button><button class="btn alt" type="button" data-c="close">Cancel</button></div></form>`,'admlogin');
+ const f=document.getElementById('admf');f.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('admpw').value.replace(/\s+/g,'').toLowerCase();if(cyrb53(v)===ADM_H){ADM.on=1;showAdmin()}else{document.getElementById('admpw').value='';text(P.x,P.y-50,'Wrong passcode','#ff8a7a',14)}});
  setTimeout(()=>{const i=document.getElementById('admpw');if(i)i.focus()},30)}
 let admMsg='';
 function teleTargets(){const t=[];for(const I of IS)t.push([`isl:${I.id}`,`Island · ${I.name}`]);
