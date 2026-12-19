@@ -152,7 +152,7 @@ const BHQ={id:'bhunt',name:'Beast Hunter',main:1,ty:'bhunt',txt:''};
 const bhOn=()=>save.lv>=BH_LV&&bh().acc&&bh().st<4;
 function bhStepTxt(){const b=bh();if(!b.acc)return'Talk to Hunter Kael on Hunter\u2019s Rest';const s=BH_STEPS[Math.min(3,b.st)];return s.n+(s.prog?' · '+s.prog():'')}
 function bhActs(){return bhOn()?[BHQ]:[]}
-{const _tq=trackedQ;trackedQ=function(){if(save.track==='bhunt'){if(save.lv>=BH_LV&&bh().st<4){BHQ.txt=bhStepTxt();return BHQ}save.track=null}return _tq.apply(this,arguments)}}
+{const _tq=trackedQ;trackedQ=function(){if(save.track==='bhunt'){if(save.lv>=BH_LV&&bh().st<4){BHQ.txt=bhStepTxt();return BHQ}save.track=null}const r=_tq.apply(this,arguments);if(!r&&bhOn()){save.track='bhunt';BHQ.txt=bhStepTxt();return BHQ}return r}}
 {const _qt=qTarget;qTarget=function(q){if(q&&q.id==='bhunt'){const b=bh();if(b.acc&&b.st===1)return null;if(b.acc&&b.st===2)return null;const k=NPCBY.kael;return k?{x:k.x,y:k.y}:{x:BHC.x,y:BHC.y}}return _qt.apply(this,arguments)}}
 {const _qh=qHint;qHint=function(q){if(q&&q.id==='bhunt')return bhStepTxt();return _qh.apply(this,arguments)}}
 {const _sq=showQuests;showQuests=function(){_sq.apply(this,arguments);try{if(save.lv<BH_LV||bh().st>=4)return;const b=bh(),tr=save.track==='bhunt';
