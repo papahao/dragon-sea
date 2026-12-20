@@ -65,7 +65,7 @@ function drawIult(){const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600,p1=Math
  if(p3>0){for(let k=0;k<6;k++){const b=k/6*6.283+.3;g.strokeStyle=`rgba(255,255,255,${1-p3})`;g.lineWidth=4*S;g.beginPath();g.moveTo(cx,cy);let x=cx,y=cy;for(let q=0;q<6;q++){x+=Math.cos(b+R(-.3,.3))*W*.1;y+=Math.sin(b+R(-.3,.3))*H*.1;g.lineTo(x,y)}g.stroke()}g.fillStyle=`rgba(255,255,255,${Math.max(0,.95-p3)})`;g.fillRect(0,0,W,H)}
  const bh=H*.1*Math.min(1,t*3,(c.dur-t)*3);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
 {const _uk=upKitCine;upKitCine=function(dt){if(cine.kind==='iult'){const c=cine;cam.zk=1;c.m.x=P.x;c.m.y=P.y;if(c.t>.1&&kOnce('i0')){tone(1200,1.2,'sine',.05,-1100);noise(1.2,.06,'lowpass',400,100)}if(c.t>1.3&&kOnce('i1')){SFX2.infinity(2);tone(55,1.6,'sawtooth',.07,30)}if(c.t>2.9&&kOnce('i2')){SND3.boom();SND4.roar();flash=1}
-  if(c.t+dt>=c.dur&&kOnce('ihit')){const x=P.x,y=P.y;for(const m of targets())if(!m.dead&&!m.pvp&&D(m.x,m.y,x,y)<c.r+m.r)dealDmg(m,c.dmg,Math.atan2(m.y-y,m.x-x),900,{stun:1.2},c.src);setTimeout(()=>{BURST2.infinity(x,y,c.r*.6,1);addFx({k:'isign',x,y,r:c.r*.6,rot:0,dur:1.1});addFx({k:'shock',x,y,r:c.r,dur:.8});shake=24;hitStop=.07;IGLOW=.6},30)}}_uk(dt)}}
+  if(c.t+dt>=c.dur&&kOnce('ihit')){const x=P.x,y=P.y;for(const m of targets())if(!m.dead&&D(m.x,m.y,x,y)<c.r+(m.r||20))dealDmg(m,c.dmg,Math.atan2(m.y-y,m.x-x),900,{stun:1.2},c.src);setTimeout(()=>{BURST2.infinity(x,y,c.r*.6,1);addFx({k:'isign',x,y,r:c.r*.6,rot:0,dur:1.1});addFx({k:'shock',x,y,r:c.r,dur:.8});shake=24;hitStop=.07;IGLOW=.6},30)}}_uk(dt)}}
 {const _dk=drawKitCine;drawKitCine=function(){if(cine.kind==='iult')return drawIult();_dk()}}
 
 /* ================= THE BEAST HUNTER QUESTLINE ================= */
@@ -246,7 +246,7 @@ function drawIclock(){const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600;g.fil
   if(c.t>.1&&kOnce('c0')){tone(1200,1.2,'sine',.05,-1100);noise(1.2,.06,'lowpass',400,100)}
   for(let i=0;i<14;i++)if(c.t>.4+i*(i<6?.3:.12)&&kOnce('tk'+i))tone(i%2?1800:1400,.05,'square',.03,0);
   if(c.t>2.2&&kOnce('c1')){SFX2.infinity(2);tone(55,1.8,'sawtooth',.07,30)}if(c.t>3.9&&kOnce('c2')){SND3.boom();SND4.roar();flash=1}
-  if(c.t+dt>=c.dur&&kOnce('chit')){const x=P.x,y=P.y;for(const m of targets())if(!m.dead&&!m.pvp&&D(m.x,m.y,x,y)<c.r+m.r)dealDmg(m,c.dmg,Math.atan2(m.y-y,m.x-x),900,{stun:1.4},c.src);setTimeout(()=>{addFx({k:'iechoring',x,y,r:c.r*.6,dur:1});addFx({k:'shock',x,y,r:c.r,dur:.8});BURST2.infinity(x,y,c.r*.5,1);shake=24;hitStop=.07;IGLOW=.6},30)}}_uk3(dt)}}
+  if(c.t+dt>=c.dur&&kOnce('chit')){const x=P.x,y=P.y;for(const m of targets())if(!m.dead&&D(m.x,m.y,x,y)<c.r+(m.r||20))dealDmg(m,c.dmg,Math.atan2(m.y-y,m.x-x),900,{stun:1.4},c.src);setTimeout(()=>{addFx({k:'iechoring',x,y,r:c.r*.6,dur:1});addFx({k:'shock',x,y,r:c.r,dur:.8});BURST2.infinity(x,y,c.r*.5,1);shake=24;hitStop=.07;IGLOW=.6},30)}}_uk3(dt)}}
 {const _dk3=drawKitCine;drawKitCine=function(){if(cine.kind==='iclock')return drawIclock();_dk3()}}
 
 /* ================= v71: CHAINS — no serpents, way more flash ================= */
