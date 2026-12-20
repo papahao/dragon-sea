@@ -270,7 +270,7 @@ FX2.iflare=(o,p,a)=>{const r=o.r*(.5+p*.8);g.save();g.globalCompositeOperation='
 FX2.iglass=(o,p,a)=>{o.sh=o.sh||Array.from({length:o.n},(_,i)=>({b:i/o.n*6.283+R(-.2,.2),s:R(.4,1),rot:R(0,6),w:R(8,20)}));for(const q of o.sh){const d=o.r*q.s*(.15+p*1.1),x=o.x+Math.cos(q.b)*d,y=o.y+Math.sin(q.b)*d*.7+p*p*60;g.save();g.translate(x,y);g.rotate(q.rot+p*8*q.s);g.globalAlpha=a;
  g.fillStyle=q.s>.7?'rgba(232,242,255,.85)':'rgba(201,162,255,.8)';g.beginPath();g.moveTo(0,-q.w);g.lineTo(q.w*.55,q.w*.4);g.lineTo(-q.w*.45,q.w*.6);g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();g.restore()}g.globalAlpha=1};
 /* Eternal Clock: giant chains crash in from the screen edges and lock everything, then shatter */
-{const _dic=drawIclock;drawIclock=function(){_dic();const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600;if(t<3.0||t>4.4)return;
+{const _dic=drawIclock;drawIclock=function(){_dic();const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600;if(c.sky||t<3.0||t>4.4)return;
  const ends=[[0,0],[W,0],[0,H],[W,H],[W/2,0],[W/2,H],[0,H/2],[W,H/2]];for(let i=0;i<ends.length;i++){const st=3.0+i*.06,e=Math.max(0,Math.min(1,(t-st)/.22));if(e<=0)continue;const[ex,ey]=ends[i];
   const al=t>3.9?Math.max(0,1-(t-3.9)/.5):1;const sh=t>3.9?(t-3.9)*60:0;chainLine(ex,ey,ex+(cx-ex)*e+R(-sh,sh),ey+(cy-ey)*e+R(-sh,sh),2.2*S,al,1)}
  if(t>3.25&&t<3.9){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(cx,cy,2,cx,cy,140*S);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,210,58,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,140*S,0,6.28);g.fill();g.restore();kcap('LOCKED IN TIME','',3.25,3.9,'#ffd23a')}}}
@@ -278,3 +278,52 @@ FX2.iglass=(o,p,a)=>{o.sh=o.sh||Array.from({length:o.n},(_,i)=>({b:i/o.n*6.283+R
 
 /* v72: Eternal Clock plays in slow motion (4.8s → 6.4s) so everyone can follow it */
 {const _uk5=upKitCine;upKitCine=function(dt){if(cine&&cine.kind==='iclock'){cine.t-=dt*.25;dt*=.75}_uk5(dt)}}
+
+/* ================= v73: SKY versions of every Infinity move (used while flying) ================= */
+const iFly=()=>!!(P.fly||(P.form&&P.form.fly));const skyY=()=>P.y-Math.max(60,(P.z||0)+40);
+FX2.icrater=(o,p,a)=>{const r=o.r*(.6+.4*Math.min(1,p*4));g.save();g.globalAlpha=a*.85;g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(o.x,o.y,1,o.x,o.y,r);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.4,'rgba(255,210,58,.6)');gr.addColorStop(1,'rgba(138,90,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(o.x,o.y,r,r*.5,0,0,6.28);g.fill();
+ g.fillStyle='rgba(255,255,255,.9)';g.beginPath();for(let q=0;q<10;q++){const b=q/10*6.283+o.rot,rr=q%2?r*.18:r*.55;g.lineTo(o.x+Math.cos(b)*rr,o.y+Math.sin(b)*rr*.5)}g.fill();g.restore()};
+FX2.ipillar=(o,p,a)=>{const w=o.w*(1-p*.5);g.save();g.globalCompositeOperation='lighter';const gr=g.createLinearGradient(o.x-w,0,o.x+w,0);gr.addColorStop(0,'rgba(138,90,255,0)');gr.addColorStop(.5,`rgba(255,240,200,${.9*a})`);gr.addColorStop(1,'rgba(138,90,255,0)');g.fillStyle=gr;g.fillRect(o.x-w,o.y-700,w*2,700);
+ g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(o.x-w*.18,o.y-700,w*.36,700);g.restore();FX2.iechoring({x:o.x,y:o.y,r:o.w*2.2},p,a)};
+const ISKY=[],IFALL=[];
+{const _r4=runAct2;runAct2=function(a,id,dmgBase,src,face){if(id!=='infinity'||!iFly()||!['iouro','iecho','imob','ihall','iclock'].includes(a.k))return _r4.apply(this,arguments);const dmg=(a.d||0)*dmgBase,sy=skyY();
+ switch(a.k){
+ case'iouro':{const ts=targets().filter(m=>!m.dead&&D(m.x,m.y,P.x,P.y)<300).sort((p,q)=>D(p.x,p.y,P.x,P.y)-D(q.x,q.y,P.x,P.y)).slice(0,3);const pts=ts.length?ts.map(m=>({x:m.x,y:m.y})):[{x:P.x+Math.cos(face)*120,y:P.y+Math.sin(face)*90+30}];
+  ICNT2++;for(const q of pts){addFx({k:'ichain',x:P.x,y:sy,tx:q.x,ty:q.y,dur:.6})}tone(1600,.08,'square',.015,-300);noise(.1,.04,'highpass',3000,800);
+  after(.18,()=>{ts.forEach(m=>{if(!m.dead)dealDmg(m,dmg,Math.atan2(m.y-P.y,m.x-P.x),150,{},src)});for(const q of pts){addFx({k:'icrater',x:q.x,y:q.y+8,r:70,rot:R(0,6),dur:1.1});addFx({k:'iflare',x:q.x,y:q.y,r:80,dur:.3});iSpark(q.x,q.y,12,240)}shake=Math.max(shake,5)});
+  if(ICNT2%3===0&&ts[0]){const m=ts[0];addFx({k:'icoil',x:m.x,y:m.y-10,r:Math.max(46,(m.r||30)+26),a0:face,dur:.85});after(.6,()=>{circHit(m.x,m.y,80,dmg*1.3,170,{stun:.7},src);addFx({k:'iflare',x:m.x,y:m.y-10,r:120,dur:.3});addFx({k:'icrater',x:m.x,y:m.y+8,r:110,rot:0,dur:1.3});iSpark(m.x,m.y,22,320);shake=Math.max(shake,9);flash=Math.max(flash,.15)})}
+  if(!pts.length)return true;return true}
+ case'iecho':{const c=aimPt(420);ISKY.push({x:c.x,y:c.y,r:a.r,t:0,n:0,next:.35,dmg:dmg*.52,src});addFx({k:'iportal',x:c.x,y:c.y-190,r:a.r*.6,dur:3.8});addFx({k:'iechoring',x:c.x,y:c.y,r:a.r,dur:3.6});doCallout('✦ SKY · FALLING ECHO','#c9a2ff');tone(330,.4,'sine',.05,-60);return true}
+ case'imob':{for(let i=0;i<a.n;i++)IFALL.push({i,n:a.n,t:0,dly:i*.04,dmg,src,ph:0});addFx({k:'iflare',x:P.x,y:sy,r:160,dur:.4});doCallout('✦ SKY · STARFALL RIBBON','#ffe9a8');SFX2.infinity(1.1);flash=Math.max(flash,.2);return true}
+ case'ihall':{P.di=Math.max(P.di||0,1.5);P.inv=Math.max(P.inv||0,1.5);after(.02,()=>doCallout('✦ SKY · SKY MIRRORS','#e8f2ff'));tone(1500,.6,'sine',.03,-900);const N=8,pts=[];
+  for(let i=0;i<N;i++){const b=i/N*6.283;pts.push({x:P.x+Math.cos(b)*230,y:sy-90+Math.sin(b)*70})}
+  for(const q of pts)addFx({k:'ihall',x:q.x,y:q.y+20,r:70,dur:1.9});
+  after(.5,()=>{for(const q of pts){const tg=targets().filter(m=>!m.dead&&D(m.x,m.y,P.x,P.y)<a.r*1.3).sort(()=>Math.random()-.5)[0];const tx=tg?tg.x:P.x+R(-120,120),ty=tg?tg.y:P.y+R(-60,80);q.tx=tx;q.ty=ty;addFx({k:'ichain',x:q.x,y:q.y,tx,ty,dur:.8});addFx({k:'imirror',x:q.x,y:q.y,b:Math.atan2(ty-q.y,tx-q.x),dur:.9})}noise(.25,.05,'highpass',4000,1500)});
+  after(1,()=>{for(const q of pts){circHit(q.tx,q.ty,a.r*.35,dmg*.22,240,{stun:.4},src);addFx({k:'icrater',x:q.tx,y:q.ty+6,r:80,rot:R(0,6),dur:1.2});addFx({k:'iglass',x:q.tx,y:q.ty-10,r:110,n:12,dur:1.4})}circHit(P.x,P.y,a.r,dmg*.35,380,{stun:.6},src);addFx({k:'iflare',x:P.x,y:P.y,r:a.r,dur:.45});shake=Math.max(shake,16);flash=Math.max(flash,.45);hitStop=Math.max(hitStop,.05);IGLOW=Math.max(IGLOW,.55);SND3.boom()});return true}
+ case'iclock':{if(!startKitCine('iclock',4.8,{dmg,src,r:a.r,sky:1}))return false;return true}}
+ return _r4.apply(this,arguments)}}
+function skyTick(dt){
+ for(let i=ISKY.length-1;i>=0;i--){const e=ISKY[i];e.t+=dt;if(e.t>=e.next){const f=Math.pow(.5,e.n);circHit(e.x,e.y,e.r*(1-e.n*.08),e.dmg*f,120+200*f,{stun:.25},e.src);addFx({k:'ipillar',x:e.x,y:e.y,w:e.r*.35*(f*.6+.4),dur:.6});
+   if(e.n<4)for(const m of targets().filter(m=>!m.dead&&D(m.x,m.y,e.x,e.y)<e.r*1.5).slice(0,3)){addFx({k:'ichain',x:e.x,y:e.y-190,tx:m.x,ty:m.y-10,dur:.6});if(!m.boss&&!m.isDragon&&!m.pvp){const d=D(m.x,m.y,e.x,e.y)||1;m.x+=(e.x-m.x)/d*Math.min(d,45);m.y+=(e.y-m.y)/d*Math.min(d,45)}}
+   iSpark(e.x,e.y,Math.round(18*f)+4,300*f+60);tone(500*Math.pow(.84,e.n),.3,'sine',.05*f+.012,-150);if(e.n===0){shake=Math.max(shake,12);flash=Math.max(flash,.3);IGLOW=Math.max(IGLOW,.45)}e.n++;e.next+=.46;if(e.n>=7)ISKY.splice(i,1)}}
+ for(let i=IFALL.length-1;i>=0;i--){const s=IFALL[i];s.t+=dt;if(s.t<s.dly)continue;const t=s.t-s.dly;let x,y;
+  if(t<.9){const u=s.i/s.n*6.283+t*7,h=t/.9;x=P.x+Math.cos(u)*(50+20*Math.sin(u*2));y=P.y+40-h*200+Math.sin(u)*18;s.lx=x;s.ly=y}
+  else if(t<1.4){if(s.ph===0){s.ph=1;const ts=targets().filter(m=>!m.dead&&D(m.x,m.y,P.x,P.y)<520);const m=ts.length?ts[s.i%ts.length]:null;s.tx=m?m.x+R(-14,14):P.x+R(-220,220);s.ty=m?m.y:P.y+R(-120,160);s.sx=s.tx+R(-60,60);s.sy=s.ty-520}
+   const k=(t-.9)/.5;x=s.sx+(s.tx-s.sx)*k*k;y=s.sy+(s.ty-s.sy)*k*k;if(Math.random()<.5)addFx({k:'ilink',x,y,a:1.57,dur:.35})}
+  else if(t<2.1){if(s.ph===1){s.ph=2;circHit(s.tx,s.ty,55,s.dmg,120,{},s.src);addFx({k:'icrater',x:s.tx,y:s.ty+6,r:55,rot:R(0,6),dur:1});iSpark(s.tx,s.ty,6,200);if(s.i%4===0){tone(200,.12,'square',.03,-80);shake=Math.max(shake,4)}}
+   const k=(t-1.4)/.7;x=s.tx+(P.x-s.tx)*k;y=s.ty+(skyY()-s.ty)*k-Math.sin(k*Math.PI)*120}
+  else{IFALL.splice(i,1);continue}
+  s.x=x;s.y=y;if(Math.random()<.5)part(x,y,R(-15,15),R(-15,15),.3,s.ph===2?'#c9a2ff':'#ffe9a8',3)}}
+{const _dP3=drawP;drawP=function(){_dP3.apply(this,arguments);try{for(const s of IFALL)if(s.x!==undefined&&s.t>=s.dly)VIS3.ishard({x:s.x,y:s.y},s.ph===1?1.57:s.t*6)}catch(e){}}}
+{const _u3=update;update=function(dt){_u3(dt);try{if(gameOn)skyTick(dt)}catch(e){console.warn(e)}}}
+/* Midnight version of the Eternal Clock: bell at 12, chains + stars rain from the TOP only */
+{const _dic2=drawIclock;drawIclock=function(){const c=cine;_dic2();if(!c.sky)return;const tt=c.t;
+ const cx=W/2,cy=H/2,S=Math.min(W,H)/600;
+ if(tt>1.3&&tt<2.6){const p=(tt-1.3)/1.3;g.save();g.globalAlpha=Math.min(1,p*4,(1-p)*4);g.font=`900 ${Math.round(64*S)}px Georgia,serif`;g.textAlign='center';g.fillStyle='#fff3c4';g.shadowColor='#ffd23a';g.shadowBlur=30;g.fillText('MIDNIGHT',cx,cy-150*S);g.restore()}
+ if(tt>2.6&&tt<4.4){for(let i=0;i<26;i++){const x=(i*97+tt*40)%W,y=((tt-2.6)*900+i*137)%H;g.strokeStyle='rgba(255,240,200,.8)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-14,y-46);g.stroke();C(x,y,3,'#fff')}}
+ if(tt>=3.0&&tt<=4.4){for(let i=0;i<9;i++){const ex=W*(i+.5)/9,st=3.0+i*.05,e=Math.max(0,Math.min(1,(tt-st)/.25));if(e<=0)continue;const al=tt>3.9?Math.max(0,1-(tt-3.9)/.5):1,sh=tt>3.9?(tt-3.9)*60:0;chainLine(ex,0,ex+(cx-ex)*e*.85+R(-sh,sh),cy*e+R(-sh,sh),2*S,al,1)}
+  if(tt>3.25&&tt<3.9){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(cx,cy,2,cx,cy,140*S);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,210,58,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,140*S,0,6.28);g.fill();g.restore();kcap('LOCKED IN TIME','',3.25,3.9,'#ffd23a')}}}}
+{const _uk6=upKitCine;upKitCine=function(dt){if(cine&&cine.kind==='iclock'&&cine.sky){const c=cine;for(let i=0;i<3;i++)if(c.t>1.3+i*.35&&kOnce('bell'+i)){tone(392,1.6,'sine',.07,-6);tone(784,1.2,'triangle',.03,-10);tone(196,1.8,'sine',.05,-3)}}_uk6(dt)}}
+/* skill bar shows the SKY names while flying */
+{const GN=['Endless Echo','Möbius Ribbon','Hall of Mirrors','Eternal Clock'],SN=['✦ Falling Echo','✦ Starfall Ribbon','✦ Sky Mirrors','✦ Midnight Clock'];let was=null;
+ const _u4=update;update=function(dt){_u4(dt);try{const f=iFly();if(f!==was){was=f;ITEMS.infinity.sk.forEach((s,i)=>s.n=(f?SN:GN)[i])}}catch(e){}}}
