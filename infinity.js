@@ -11,7 +11,7 @@ Object.assign(ITEMS,{infinity:{type:'fruit',name:'Infinity Fruit',rar:'godly',co
   {n:'Infinity Collapse',cd:40,m:40,cine:0,desc:'ULTIMATE · Cutscene: time stops, the universe folds into an infinity sign, and everything around you shatters.',a:[{k:'iult',r:600,d:18}]}]}});
 ITEMS.infinity.moves=4;
 FP.infinity=[['Beast Hunter','+40% damage to dragons, foxes, phoenixes and other beasts · +15% to everything else'],['No Awakening','The Infinity Fruit has no transformation — it is already complete']];
-FLY.infinity={n:'Starwalk',m:20,dur:12,cd:7,spd:2,desc:'Walk on starlight for 12 seconds.'};
+FLY.infinity={n:'Starwalk',m:20,dur:35,cd:7,spd:2,desc:'Walk on starlight for 35 seconds.'};
 SFX2.infinity=b=>{tone(880,.35*b,'sine',.04*b,-300);tone(1320,.3*b,'triangle',.025*b,-500,.05);noise(.25*b,.05*b,'highpass',2000,600)};
 BURST2.infinity=(x,y,r,big)=>{addFx({k:'iring',x,y,r:r*1.3,dur:.6});addFx({k:'irays',x,y,r:r*1.5,n:big?20:12,rot:R(0,6),dur:.5});for(let i=0;i<(big?36:16);i++){const a=R(0,6.28),s=R(100,360);part(x,y,Math.cos(a)*s,Math.sin(a)*s*.7,R(.5,1),pick(INF_C),R(3,7))}};
 const isBeast=m=>!!m&&(m.isDragon||m.phx||m.bk||/dragon|drake|wyrm|fox|kitsune|phoenix|beast|serpent|kraken|leviathan|hydra|wolf|hound/i.test((m.n||'')+' '+(m.t||'')));
