@@ -142,13 +142,13 @@ function mpTick(dt){if(!MP.on)return;const now=performance.now();
    if(D(P.x,P.y,r.rx,r.ry)>1600&&D0.t>0)mpDuelLose('You left the duel area')}}}
 /* ---------- draw other players ---------- */
 const MPK2=['face','mvA','moving','sail','z','swing','punch','form','pose','fly','inv','dash','leap','dead','x','y'];
-function mpDrawOne(r){if(!vis(r.rx,r.ry,80))return;const x=r.rx,y=r.ry;
+function mpDrawOne(r){if(!vis(r.rx,r.ry,r.fm?320:80))return;const x=r.rx,y=r.ry;
  if(MP.duel&&MP.duel.opp===r.c){g.strokeStyle=`rgba(255,80,60,${.5+.3*Math.sin(T*6)})`;g.lineWidth=3;g.beginPath();g.ellipse(x,y+12,26,10,0,0,6.283);g.stroke()}
  if(r.s){g.fillStyle='#6b4423';g.beginPath();g.ellipse(x,y+8,34,14,0,0,6.283);g.fill();g.fillStyle='#f6ead0';g.beginPath();g.moveTo(x,y-34);g.lineTo(x+18,y-4);g.lineTo(x,y-4);g.fill();if(r.cf){g.font='16px sans-serif';g.textAlign='center';g.fillText(r.cf,x+6,y-38);g.textAlign='left'}}
  else if(!r.d){const sv=save,keep={};for(const k of MPK2)keep[k]=P[k];
   try{save=Object.assign(Object.create(sv),{eq:Object.assign({},sv.eq,r.eq),slot:r.sl,lv:r.lv});Object.assign(P,{face:r.f,mvA:r.f,moving:r.m,sail:0,z:r.z||0,swing:0,punch:0,form:r.fm?{id:r.fm,t:1,dur:1,awk:r.fa,tails:r.ft,fly:1}:null,pose:null,fly:r.fl?{id:r.fl,t:1}:null,inv:0,dash:null,leap:null,dead:0,x,y});const yy=y-(r.z||0);
   if(r.fm==='dragon'&&typeof drawDragonBody==='function')drawDragonBody(x,yy);else if(r.fm==='kitsune'&&typeof drawFoxForm==='function'){shd(x,y+16,46,12);drawFoxForm(x,yy-12,1.45,r.f,r.ft||3,r.fa)}else if(r.fm==='phoenix'&&typeof drawPhoenix==='function'){shd(x,y+14,40,10);drawPhoenix(x,yy-46,1.05,r.f,T,{fast:r.m})}
-  else{shd(x,y+14,15,5);if(P.fly&&typeof drawFlyBack==='function')drawFlyBack(x,yy);drawPBody(x,yy,0)}}
+  else{shd(x,y+14,15,5);if(P.fly&&typeof drawFlyBack==='function')drawFlyBack(x,yy);drawPBody(x,yy,0);if(r.fm==='wolf'&&typeof drawWolf==='function')drawWolf(x,yy)}}
   catch(e){C(x,y,15,'#f2c14e')}finally{save=sv;Object.assign(P,keep)}}
  const ly=y-48-(r.fm==='dragon'||r.fm==='phoenix'?60:r.fm?24:0)-(r.z||0);label(x,ly,(r.rb?r.rb+' ':'')+(r.ct?r.ct+' ':'')+r.n+'  Lv '+r.lv,'#ffffff',12);if(r.tt)label(x,ly-14,'« '+r.tt+' »','#ffd23a',11);const w=36,hp=Math.max(0,Math.min(1,r.hp/r.mx));g.fillStyle='#000a';g.fillRect(x-w/2,ly+6,w,4);g.fillStyle=hp>.35?'#7dff8a':'#ff6b5b';g.fillRect(x-w/2,ly+6,w*hp,4);
  if(r.bubT>0)mpBubble(x,y-(r.tt?76:60),r.bub)}
