@@ -136,9 +136,25 @@ function drawLvio(){const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600;g.fillS
 FX2.lfuse=(o,p,a)=>{const S=1+p*1.5,sp=T*14;if(p<.55){const d=60*(1-p/.55);orbFx(o.x+Math.cos(sp)*d,o.y+Math.sin(sp)*d*.6,26*S,'rgba(110,190,255,.95)','rgba(30,80,255,.45)',T);orbFx(o.x-Math.cos(sp)*d,o.y-Math.sin(sp)*d*.6,26*S,'rgba(255,90,90,.95)','rgba(220,20,50,.45)',T)}
  if(p>.35){const q=Math.min(1,(p-.35)/.3);orbFx(o.x,o.y,(30+60*q)*S,'rgba(215,150,255,.98)','rgba(120,40,220,.6)',T);g.save();g.globalCompositeOperation='lighter';for(let k=0;k<16;k++){const b=k/16*6.283+T*3;g.strokeStyle=`rgba(225,180,255,${.6*q*a})`;g.lineWidth=3;g.beginPath();g.moveTo(o.x,o.y);g.lineTo(o.x+Math.cos(b)*260*q,o.y+Math.sin(b)*180*q);g.stroke()}g.restore()}};
 function violetFusion(z,an,crimDmg,src){const i=LAZ.indexOf(z);if(i>=0)LAZ.splice(i,1);const x=z.x,y=z.y,tot=(z.dmg+crimDmg)*1.5;
- addFx({k:'lfuse',x,y,dur:.95});doCallout('VIOLET FUSION!','#d8a8ff');hitStop=Math.max(hitStop,.22);flash=Math.max(flash,.5);LGLOW=.6;tone(260,.9,'sine',.06,700);tone(130,1,'sine',.05,-40);noise(.6,.06,'highpass',2500,600);
+ const cut=!cine&&startKitCine('lfus',2.3,{x,y,an,tot,src});if(cut){try{if(typeof duelOn==='function'&&duelOn())mpSendTo(MP.duel.opp,{t:'dcine',k:'kit',kind:'lfus',dur:2.3,id:'limitless',i:1,n:typeof mpName==='function'?mpName():''})}catch(e){}}else{addFx({k:'lfuse',x,y,dur:.95});doCallout('VIOLET FUSION!','#d8a8ff')}flash=Math.max(flash,.5);LGLOW=.6;
  for(const m of targets()){if(m.dead||m.pvp||m.boss||m.isDragon)continue;const d=D(m.x,m.y,x,y);if(d<320&&d>10){m.x+=(x-m.x)/d*Math.min(d,120);m.y+=(y-m.y)/d*Math.min(d,120)}}
- after(.55,()=>{circHit(x,y,280,tot*.6,900,{stun:1},src);const len=1000,w=90,fx=Math.cos(an),fy=Math.sin(an);addFx({k:'lvio',x,y,a:an,len,w,dur:1.5,p0:.45});addFx({k:'ltrench',x,y,a:an,len,w:w*1.4,dur:4.5});
+ if(!cut)after(.55,()=>fusionBlast(x,y,an,tot,src))}
+function fusionBlast(x,y,an,tot,src){{circHit(x,y,280,tot*.6,900,{stun:1},src);const len=1000,w=90,fx=Math.cos(an),fy=Math.sin(an);addFx({k:'lvio',x,y,a:an,len,w,dur:1.5,p0:.45});addFx({k:'ltrench',x,y,a:an,len,w:w*1.4,dur:4.5});
   for(const m of targets()){if(m.dead)continue;const dx=m.x-x,dy=m.y-y,along=dx*fx+dy*fy,side=Math.abs(-dx*fy+dy*fx);if(along>40&&along<len&&side<w+(m.r||20))dealDmg(m,tot*.5,an,800,{stun:1},src)}
   addFx({k:'shock',x,y,r:360,dur:.7});addFx({k:'lring',x,y,r:300,col:'#d8a8ff',dur:.8});addFx({k:'iflare',x,y,r:320,dur:.4});for(let k=0;k<60;k++){const b=R(0,6.28),s=R(250,800);part(x,y,Math.cos(b)*s,Math.sin(b)*s*.7,R(.5,1.1),pick(['#d8a8ff','#ffffff','#9a5aff','#ff9adf']),R(3,8))}
-  shake=28;flash=.8;hitStop=.09;LGLOW=.7;SND3.boom();SND4.roar()})}
+  shake=28;flash=.8;hitStop=.09;LGLOW=.7;SND3.boom();SND4.roar()}}
+
+/* v85: Violet Fusion gets its own short cutscene */
+function drawLfus(){const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600;g.fillStyle=`rgba(4,2,16,${Math.min(.94,t*3)})`;g.fillRect(0,0,W,H);
+ for(let i=0;i<90;i++){const a=i*2.399,r=((i*53)%600)*S*(1+t*.3);C(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.6,1+(i%3)*.5,`rgba(220,210,255,${.25+.3*Math.sin(T*3+i)})`)}
+ const bx=cx-40*S,by=cy;if(t<1.05){orbFx(bx,by,34*S,'rgba(110,190,255,.95)','rgba(30,80,255,.45)',T)}
+ if(t<.75){const q=t/.75,rx=W+60-(W+60-(cx+40*S))*q*q;orbFx(rx,cy,24*S,'rgba(255,90,90,.95)','rgba(220,20,50,.5)',T);g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,110,110,.7)';g.lineWidth=14*S;g.lineCap='round';g.beginPath();g.moveTo(W+60,cy);g.lineTo(rx,cy);g.stroke();g.restore()}
+ if(t>=.75&&t<1.6){const q=(t-.75)/.85,sp=T*16,d=60*S*(1-q);orbFx(cx+Math.cos(sp)*d,cy+Math.sin(sp)*d*.6,28*S,'rgba(110,190,255,.95)','rgba(30,80,255,.4)',T);orbFx(cx-Math.cos(sp)*d,cy-Math.sin(sp)*d*.6,28*S,'rgba(255,90,90,.95)','rgba(220,20,50,.4)',T);
+  if(q>.4)orbFx(cx,cy,(30+70*(q-.4)/.6)*S,'rgba(215,150,255,.98)','rgba(120,40,220,.6)',T)}
+ if(t>=1.6){const q=Math.min(1,(t-1.6)/.4);orbFx(cx,cy,(100+40*Math.sin(T*20))*S,'rgba(225,170,255,1)','rgba(130,40,230,.7)',T);g.save();g.globalCompositeOperation='lighter';for(let k=0;k<20;k++){const b=k/20*6.283+t*3;g.strokeStyle=`rgba(230,190,255,${.7*q})`;g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(b)*W*q,cy+Math.sin(b)*H*.6*q);g.stroke()}g.restore()}
+ if(t>.72&&t<.9){g.fillStyle=`rgba(255,255,255,${1-(t-.72)/.18})`;g.fillRect(0,0,W,H)}
+ kcap('VIOLET FUSION','',1.0,2.1,'#e0b8ff');if(t>2.05){g.fillStyle=`rgba(255,255,255,${(t-2.05)/.25})`;g.fillRect(0,0,W,H)}
+ const bh=H*.1*Math.min(1,t*4,(c.dur-t)*4);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+{const _uk=upKitCine;upKitCine=function(dt){if(cine&&cine.kind==='lfus'){const c=cine;cam.zk=1;c.m.x=P.x;c.m.y=P.y;if(c.t>.05&&kOnce('f0'))tone(900,.7,'sawtooth',.03,-500);if(c.t>.72&&kOnce('f1')){SND3.boom();tone(260,.9,'sine',.06,700)}if(c.t>1&&kOnce('f2'))SFX2.limitless(2);
+  if(c.t+dt>=c.dur&&kOnce('fend')){const cc=c;setTimeout(()=>{if(!cc.spect&&cc.x!==undefined)fusionBlast(cc.x,cc.y,cc.an,cc.tot,cc.src)},20)}}_uk(dt)}}
+{const _dk=drawKitCine;drawKitCine=function(){if(cine&&cine.kind==='lfus')return drawLfus();_dk()}}
