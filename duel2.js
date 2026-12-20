@@ -1,5 +1,5 @@
 /* Dragon Sea — v76: fair duels (same big health, same damage stats, no potions) + each remote dragon keeps its own body */
-const DUEL_HP=4000,DUEL_K=4,DUEL_CAP=.15;
+const DUEL_HP=4000,DUEL_K=3,DUEL_CAP=.12;
 const duelOn=()=>typeof MP!=='undefined'&&MP.on&&MP.duel&&MP.duel.t>0&&!!MP.duel.opp;
 /* same max health for everyone while dueling */
 {const _hm=hpMul;hpMul=function(){if(duelOn()){const base=100+12*(save.lv-1)+10*save.st.vit+(save.trink&&save.trink.coconut?25:0);return DUEL_HP/Math.max(1,base)}return _hm.apply(this,arguments)}}
