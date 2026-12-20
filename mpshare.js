@@ -43,3 +43,15 @@ function agApply(m){const by=(typeof mpClean==='function'?mpClean(m.by,20):Strin
  if(d&&d.t==='ag'){agApply(d);return}}catch(e){console.warn(e)}return _rv.apply(this,arguments)}}
 /* label over shared fruits */
 {const _dP=drawP;drawP=function(){_dP.apply(this,arguments);try{for(const p of pickups)if(p.sid&&p.by&&vis(p.x,p.y))label(p.x,p.y-44,(p.byMe?'You dropped this':'Dropped by '+p.by),'#ffe9a8',11)}catch(e){}}}
+
+/* v77: EVERY fruit on the ground is shared in multiplayer (world spawns, boss drops, sea drops…) — first to grab it gets it */
+function fdShareNat(p){if(!inParty()||!p||!ITEMS[p.id])return;p.sid=fdSid();p.by=myNick();p.byMe=1;p.nat=1;mpParty({t:'fd',sid:p.sid,id:p.id,x:Math.round(p.x),y:Math.round(p.y),by:p.by,nat:1})}
+let fdAnn=0,fdWasParty=false;
+{const _u=update;update=function(dt){_u(dt);try{const on=inParty();
+ if(on){for(const p of pickups)if(p.k==='fruit'&&!p.sid&&!p.gone&&ITEMS[p.id])fdShareNat(p);
+  fdAnn-=dt;if(fdAnn<=0){fdAnn=8;for(const p of pickups)if(p.sid&&p.byMe&&!p.gone&&!p.pend)mpParty({t:'fd',sid:p.sid,id:p.id,x:Math.round(p.x),y:Math.round(p.y),by:p.by,nat:p.nat?1:0})}}
+ else if(fdWasParty){pickups=pickups.filter(p=>!p.sid||p.byMe);for(const p of pickups)if(p.sid){delete p.sid;p.byMe=0}}
+ fdWasParty=on}catch(e){}}}
+/* natural spawns don't get a "Dropped by" label */
+{const _rv2=mpRecv;mpRecv=function(code,d){const r=_rv2.apply(this,arguments);try{if(d&&d.t==='pb'&&d.m&&d.m.t==='fd'&&d.m.nat){const p=pickups.find(q=>q.sid===String(d.m.sid).slice(0,60));if(p)p.nat=1}}catch(e){}return r}}
+{const _dP2=drawP;drawP=function(){const hold=[];for(const p of pickups)if(p.nat&&p.by){hold.push([p,p.by]);p.by=''}try{_dP2.apply(this,arguments)}finally{for(const[p,b]of hold)p.by=b}}}
