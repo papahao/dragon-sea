@@ -75,7 +75,7 @@ function drawPBody(x,y,z){const it=curItem(),ty=SLOTS[save.slot],b=P.moving?Math
  if(save.eq.style==='iron'){C(x-11,y-3+b*.4,5,'#9aa7b1');C(x+11,y-3+b*.4,5,'#9aa7b1')}if(save.eq.style==='tidal'){g.strokeStyle='#2f8fd1';g.lineWidth=2;g.beginPath();g.moveTo(x-7,y-7);g.lineTo(x,y+2);g.lineTo(x+7,y-7);g.stroke()}
  if(save.eq.style==='thunder'&&Math.random()<.08)addFx({k:'spark',x:x+R(-12,12),y:y+R(-16,6),dur:.15});
  C(x,y-13+b,10,'#f2c79a');g.fillStyle=L[2];g.beginPath();g.arc(x,y-14+b,10.5,Math.PI*1.05,Math.PI*1.95);g.fill();g.fillRect(x-fx*9-2,y-18+b,5,9);if(save.eq.style==='ember'){g.fillStyle='rgba(255,179,71,.85)';flameTongue(x-fx*9,y-18+b,10+Math.sin(T*12)*3,4,1)}
- if(fy>-.6){C(x+fx*4-3,y-12+b+fy*2,1.8,'#222');C(x+fx*4+3,y-12+b+fy*2,1.8,'#222')}
+ if(fy>-.6){const lim=save.eq.style==='limitless'&&!P.sail;if(lim){C(x+fx*4-3,y-12+b+fy*2,4,'rgba(127,224,255,.35)');C(x+fx*4+3,y-12+b+fy*2,4,'rgba(127,224,255,.35)')}C(x+fx*4-3,y-12+b+fy*2,1.8,lim?'#9ff0ff':'#222');C(x+fx*4+3,y-12+b+fy*2,1.8,lim?'#9ff0ff':'#222')}
  if(fy>=0)drawWeapon(x,y,it,ty);if(P.armor>0){g.strokeStyle='rgba(207,214,220,.8)';g.lineWidth=3;g.beginPath();g.arc(x,y-4,22,0,6.28);g.stroke()}}
 function drawWeapon(x,y,id,ty){if(!id||P.sail||!ITEMS[id])return;const it=ITEMS[id],f=P.face;
  if(ty==='style'){const ext=P.punch>0?16:0,side=P.combo%2?1:-1;for(const s of[-1,1]){const e=s===side?ext:0,a=f+s*.6;C(x+Math.cos(a)*14+Math.cos(f)*e,y-2+Math.sin(a)*10+Math.sin(f)*e,5,'#f2c79a');if(it.col!=='#f2c79a')C(x+Math.cos(a)*14+Math.cos(f)*e,y-2+Math.sin(a)*10+Math.sin(f)*e,7,it.col+'55')}return}

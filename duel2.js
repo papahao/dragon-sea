@@ -20,7 +20,7 @@ let duelWas=false;
 /* v80: in a duel, your opponent watches your ultimate cutscene too (spectator copy — it never deals damage on their screen) */
 let SPECT_T=0;
 {const _us=useSkill;useSkill=function(i){const had=cine;const r=_us.apply(this,arguments);try{if(!had&&cine&&duelOn()&&!cine.spect){const c=cine,id=curItem();mpSendTo(MP.duel.opp,{t:'dcine',k:c.k,kind:String(c.kind||''),dur:+c.dur||3,id,i,sky:c.sky?1:0,n:typeof mpName==='function'?mpName():''})}}catch(e){}return r}}
-{const _dd=dealDmg;dealDmg=function(m){if(SPECT_T>0&&m&&!m.pvp)return;return _dd.apply(this,arguments)}}
+{const _dd=dealDmg;dealDmg=function(m){if(SPECT_T>0&&m)return;return _dd.apply(this,arguments)}}
 {const _hp=hurtP;hurtP=function(){if(SPECT_T>0&&cine&&cine.spect)return;return _hp.apply(this,arguments)}}
 {const _u=update;update=function(dt){_u(dt);try{if(cine&&cine.spect)SPECT_T=1.2;else if(SPECT_T>0)SPECT_T-=dt}catch(e){}}}
 {const _rv=mpRecv;mpRecv=function(code,d){if(d&&d.t==='dcine'){try{if(!duelOn()||MP.duel.opp!==code||P.dead)return;if(cine){if(cine.k==='vx'||cine.kind==='isl'){cine=null;document.body.classList.remove('cin')}else return}const id=String(d.id||''),it=ITEMS[id];if(!it)return;const nm=(typeof mpClean==='function'?mpClean(d.n,20):'')||fName(code);
