@@ -237,7 +237,7 @@ function iconAt(x,y,r,id){const it=ITEMS[id];if(!it)return;C(x,y,r,'rgba(6,26,41
  else if(it.type==='gun'){g.fillStyle=it.col;g.fillRect(x-r*.55,y-r*.25,r*1.1,r*.3);g.fillStyle='#4a2a14';g.fillRect(x-r*.5,y,r*.3,r*.5)}
  else{C(x,y,r*.45,it.col);for(let i=0;i<4;i++)C(x-r*.33+i*r*.22,y-r*.35,r*.12,it.col);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r*.45,0,6.28);g.stroke()}}
 function compass(sm){const G=nextGoal();if(!G)return 0;const a=Math.atan2(G.y-P.y,G.x-P.x),dist=D(P.x,P.y,G.x,G.y);
- const ds=dist>1000?(dist/1000).toFixed(1)+' km':Math.round(dist/10)*10+' m';let t1=G.here?`Goal on ${G.I.name}  ·  Boss Lv ${G.blv}  ·  ${ds}`:`Next: ${G.I.name}  ·  Lv ${G.I.min}+  ·  ${ds}`;if(sm)t1=G.here?`${G.I.name} · Boss Lv ${G.blv} · ${ds}`:`${G.I.name} · Lv ${G.I.min}+ · ${ds}`;if(G.t1)t1=G.t1.replace('{d}',ds);
+ const ds=dist>1000?(dist/1000).toFixed(1)+' km':Math.round(dist/10)*10+' m';let t1=G.here?`Next: beat the boss of ${G.I.name} (Lv ${G.blv})  ·  ${ds}`:`Next: sail to ${G.I.name} (Lv ${G.I.min}+)  ·  ${ds}`;if(sm)t1=G.here?`${G.I.name} · Boss Lv ${G.blv} · ${ds}`:`${G.I.name} · Lv ${G.I.min}+ · ${ds}`;if(G.t1)t1=G.t1.replace('{d}',ds);
  g.font='800 13px Nunito,sans-serif';const fit=(s,mw)=>{if(g.measureText(s).width<=mw)return s;while(s.length>4&&g.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'};const w=Math.min(sm?W-30-(sm?52:70)*2:Math.min(460,W-560),Math.max(g.measureText(t1).width,g.measureText(G.what).width)+80),x=sm?10:compassX(w),y=sm?98:12,h=46;
  g.fillStyle='rgba(6,26,41,.85)';rr(x,y,w,h,12);g.fill();g.strokeStyle=G.low?'#ff6b5b':'#f2c14e';g.lineWidth=2;g.stroke();
  const cx=x+26,cy=y+23;C(cx,cy,18,'#f6ead0');g.strokeStyle='#2e1c0f';g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,18,0,6.28);g.stroke();
