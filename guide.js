@@ -80,17 +80,25 @@ const TUT_STEPS=[
  {id:'dash',t:()=>L('Dash','衝刺'),d:()=>touch?L('Tap the Dash button to zip forward. Dashing dodges attacks!','點「衝刺」按鈕快速往前衝。衝刺可以閃躲攻擊！'):L('Press SPACE to dash forward. Dashing dodges attacks!','按「空白鍵」往前衝刺。衝刺可以閃躲攻擊！'),glow:'[data-t="dash"]',ok:s=>s.dash},
  {id:'atk',t:()=>L('Attack','攻擊'),d:()=>touch?L('Hit the training dummy 3 times with the big Attack button.','用大的攻擊按鈕打訓練假人 3 次。'):L('Click to attack. Hit the training dummy 3 times.','點滑鼠左鍵攻擊。打訓練假人 3 次。'),glow:'[data-t="atk"]',start:()=>tutDummy(),ok:s=>s.atk>=3},
  {id:'skill',t:()=>L('Skills','技能'),d:()=>touch?L('Tap a skill button (Z, X or C). Skills are strong moves with a cooldown. V is your ultimate.','點一個技能按鈕（Z、X 或 C）。技能很強但要等冷卻。V 是大招。'):L('Press Z (then try X and C). Skills are strong moves with a cooldown. V is your ultimate.','按 Z（也試試 X、C）。技能很強但要等冷卻時間。V 是大招。'),glow:'[data-t="z"]',ok:s=>s.skill},
- {id:'slot',t:()=>L('Switch weapons','切換武器'),d:()=>touch?L('Tap the slots at the bottom (1–4) to switch between fighting style, sword, gun and fruit. Each has its own skills.','點下方的 1–4 格來切換格鬥風格、劍、槍和果實，每個都有自己的技能。'):L('Press 1, 2, 3 or 4 to switch between fighting style, sword, gun and fruit. Each has its own skills.','按 1、2、3、4 切換格鬥風格、劍、槍和果實，每個都有自己的技能。'),ok:s=>s.slot},
+ {id:'slot',t:()=>L('Switch weapons','切換武器'),d:()=>touch?L('Tap slots 2, 3 and 4 at the bottom to try the free sword, gun and Flame Fruit. Each one has its own skills!','點下方的 2、3、4 格試試免費的劍、槍和火焰果實。每一個都有自己的技能！'):L('Press 2, 3 or 4 to try the free sword, gun and Flame Fruit (1 is your fighting style). Each one has its own skills!','按 2、3、4 試試免費的劍、槍和火焰果實（1 是格鬥風格）。每一個都有自己的技能！'),ok:s=>s.slot},
  {id:'pot',t:()=>L('Heal','補血'),d:()=>touch?L('You took some damage. Tap the red potion button to heal.','你受了一點傷。點紅色藥水按鈕補血。'):L('You took some damage. Press R to drink a potion.','你受了一點傷。按 R 喝藥水補血。'),start:()=>{save.pot=Math.max(save.pot||0,1);P.hp=Math.round(maxHp()*.55)},ok:s=>s.pot},
  {id:'idea',t:()=>L('What\'s the goal?','遊戲目標是什麼？'),d:()=>L('Sail from island to island, do quests, beat each island\'s boss, find fruits that give you powers, and level up. Your final goal: defeat the dragon Ignivar!','在島嶼之間航行、完成任務、打倒每座島的頭目、找到給你能力的果實並升級。最終目標：打倒巨龍 Ignivar！'),next:1},
  {id:'compass',t:()=>L('Follow the arrow','跟著箭頭走'),d:()=>L('The gold compass at the top always points to your next goal. Talk to people with a "!" above their head to get quests. Press ❓ Help any time to see the controls again.','上方的金色指南針永遠指向你的下一個目標。頭上有「!」的人可以接任務。隨時按 ❓ 說明 再看一次操作。'),next:1,last:1}];
 function tutDummy(){try{const k=Object.keys(EN)[0];const m=mk(k,P.x+Math.cos(P.face||0)*110,P.y+Math.sin(P.face||0)*80,0,0);m.n=L('Training Dummy','訓練假人');m.hp=m.max=99999;m.spd=0;m.temp=1;m.tutD=1;m.dmg=0;m.lv=1;mobs.push(m)}catch(e){}}
-function tutBegin(){if(TUT)return;TUT={i:0,s:{x0:P.x,y0:P.y,atk:0}};if(menu)CMD.close();tutShow()}
+function tutLoan(){if(save.tutLoan)return;const L0={prev:{sword:save.eq.sword||null,gun:save.eq.gun||null,fruit:save.eq.fruit||null},add:[],fruit:0};
+ for(const[ty,id]of[['sword','cutlass'],['gun','flint']]){if(!ITEMS[id])continue;if(!save.own.includes(id)){save.own.push(id);L0.add.push(id)}if(!save.eq[ty])save.eq[ty]=id}
+ if(!save.eq.fruit&&ITEMS.flame){save.eq.fruit='flame';L0.fruit=1}save.tutLoan=L0;store();
+ banner(L('🎁 Tutorial gear!','🎁 教學用裝備！'),L('A sword, a gun and a Flame Fruit to try — they go back after the tutorial','一把劍、一把槍和一顆火焰果實讓你試用 — 教學結束後會收回'))}
+function tutReturn(){const L0=save.tutLoan;if(!L0)return;for(const id of L0.add){save.own=save.own.filter(x=>x!==id);if(save.mast)delete save.mast[id]}
+ for(const ty of['sword','gun']){if(L0.add.includes(save.eq[ty])||(!L0.prev[ty]&&['cutlass','flint'].includes(save.eq[ty])&&L0.add.includes(save.eq[ty])))save.eq[ty]=L0.prev[ty]}
+ if(L0.fruit&&save.eq.fruit==='flame'){save.eq.fruit=L0.prev.fruit;if(save.mast)delete save.mast.flame}
+ if(!save.eq[SLOTS[save.slot]])save.slot=0;delete save.tutLoan;store()}
+function tutBegin(){if(TUT)return;TUT={i:0,s:{x0:P.x,y0:P.y,atk:0}};if(menu)CMD.close();tutLoan();tutShow()}
 function tutShow(){const st=TUT_STEPS[TUT.i];if(!st)return tutEnd(1);TUT.s={x0:P.x,y0:P.y,atk:0};if(st.start)st.start();let b=document.getElementById('tutBox');if(!b){b=document.createElement('div');b.id='tutBox';document.body.appendChild(b);for(const ev of['pointerdown','mousedown','touchstart'])b.addEventListener(ev,e=>e.stopPropagation())}
  b.innerHTML=`<div class="tst">📘 ${L('Tutorial','教學')} · ${TUT.i+1} / ${TUT_STEPS.length}</div><h3>${st.t()}</h3><p>${st.d()}</p><div class="ta"><button class="btn alt" id="tutSkip">${L('Skip tutorial','跳過教學')}</button>${st.next?`<button class="btn" id="tutNext">${st.last?L('Let\'s go!','出發吧！'):L('Next','下一步')}</button>`:''}</div>`;
  b.querySelector('#tutSkip').onclick=()=>tutEnd(0);const nx=b.querySelector('#tutNext');if(nx)nx.onclick=()=>{TUT.i++;tutShow()};
  for(const e of document.querySelectorAll('.tutGlow'))e.classList.remove('tutGlow');if(st.glow&&touch){const e=document.querySelector(st.glow);if(e)e.classList.add('tutGlow')}}
-function tutEnd(done){TUT=null;const b=document.getElementById('tutBox');if(b)b.remove();for(const e of document.querySelectorAll('.tutGlow'))e.classList.remove('tutGlow');for(const m of mobs)if(m.tutD)m.dead=1;save.tutDone=1;store();if(done){banner(L('Tutorial complete!','教學完成！'),L('Follow the gold arrow to start your adventure','跟著金色箭頭開始你的冒險'));SFX.quest()}}
+function tutEnd(done){TUT=null;tutReturn();const b=document.getElementById('tutBox');if(b)b.remove();for(const e of document.querySelectorAll('.tutGlow'))e.classList.remove('tutGlow');for(const m of mobs)if(m.tutD)m.dead=1;save.tutDone=1;store();if(done){banner(L('Tutorial complete!','教學完成！'),L('Follow the gold arrow to start your adventure','跟著金色箭頭開始你的冒險'));SFX.quest()}}
 CMD.tutStart=()=>{CMD.close();TUT=null;tutBegin()};
 {const _d=dashP;dashP=function(){const r=_d.apply(this,arguments);if(TUT&&P.dashT>0)TUT.s.dash=1;return r}}
 {const _m=useM1;useM1=function(){const a=P.atkT;const r=_m.apply(this,arguments);if(TUT&&P.atkT>a)TUT.s.atk++;return r}}
@@ -117,3 +125,4 @@ CMD.setLang=v=>{if(v===LANG)return;try{localStorage.setItem('dragonSea.lang',v)}
 
 /* ================= start ================= */
 if(!LANG)showLangPick(1);else if(ZH())trStart();
+{const _u=update;let once=0;update=function(dt){_u(dt);if(!once&&typeof gameOn!=='undefined'&&gameOn&&save){once=1;try{if(save.tutLoan&&!TUT)tutReturn()}catch(e){}}}}
