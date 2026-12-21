@@ -2,7 +2,7 @@
 
 /* ================= the castle island ================= */
 const CSL_LV=50;
-const CSL=(()=>{const I={id:IS.length,name:'The Endless Castle',min:CSL_LV,lv:'Lv 50+ · Boss rush',secret:1,world:0,castle:1,c:[13400,8300],sea:'#0b0614',sand:'#3a2a20',grass:'#2a1c18',grass2:'#241612',deco:'none',npc:[],spawn:[],chest:[],dig:[],land:[],sh:[[0,0,760,520]]};
+const CSL=(()=>{const I={id:IS.length,name:'The Endless Castle',min:CSL_LV,lv:'Lv 50+ · Boss rush',secret:1,world:0,castle:1,c:[17500,11000],sea:'#0b0614',sand:'#3a2a20',grass:'#2a1c18',grass2:'#241612',deco:'none',npc:[],spawn:[],chest:[],dig:[],land:[],sh:[[0,0,760,520]]};
  I.S=I.sh.map(s=>[I.c[0]+s[0],I.c[1]+s[1],s[2],s[3]]);I.bb=[I.c[0]-760,I.c[1]-520,I.c[0]+760,I.c[1]+520];IS.push(I);return I})();
 const CSC={x:CSL.c[0],y:CSL.c[1]};
 /* castle floor: wooden boards, tatami and paper doors that slide and flip */
@@ -28,7 +28,7 @@ function showGate(){const best=save.csBest||0,lv=save.lv;
 
 /* ================= the run ================= */
 let CR=null;
-CMD.csGo=()=>{if(CR||P.dead||save.lv<CSL_LV)return;CMD.close();CR={round:0,pots:3,home:{x:P.x,y:P.y},m:null,wait:2,coins:0,scales:0};P.sail=0;P.fly=null;tpTo(CSC.x,CSC.y+300);banner('🏯 The Endless Castle','8 demons wait inside · 3 potions this run');doCallout('THE ENDLESS CASTLE','#ff6a8a');tone(110,2.5,'sine',.06,-20)};
+CMD.csGo=()=>{if(CR||P.dead||save.lv<CSL_LV)return;CMD.close();CR={round:0,pots:3,home:{x:P.x,y:P.y},m:null,wait:2,coins:0,scales:0};P.sail=0;P.fly=null;(save.vx&&(save.vx['i'+CSL.id]=1),tpTo(CSC.x,CSC.y+300));banner('🏯 The Endless Castle','8 demons wait inside · 3 potions this run');doCallout('THE ENDLESS CASTLE','#ff6a8a');tone(110,2.5,'sine',.06,-20)};
 function csSpawn(){const r=CR.round,key=CS_BOSS[r],lv=Math.max(save.lv,55)+r*2;let base=key;if(!EN[key])base='seraphon';
  const m=mk(base,CSC.x,CSC.y-120,CSL.id,0);const hp=Math.round(ehp(lv)*(16+r*4));Object.assign(m,{boss:1,lv,hp,max:hp,hx:CSC.x,hy:CSC.y,ar:620,temp:1,csb:1});
  if(CS_NAMES[key]){m.n=CS_NAMES[key];m.cdem=key;m.ai={t:2,k:0};m.r=46;m.t='cdem_'+key;m.e=Object.assign({},m.e||{},{n:m.n,title:key==='lantern'?'Keeper of a Thousand Lights':'Demon of the Upper Floor',drop:null})}
@@ -132,3 +132,6 @@ function drawSbult(){const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600,E=SB_E
 {const _sa=showAdmin;showAdmin=function(){_sa.apply(this,arguments);try{if(ADM.tester)return;pn.insertAdjacentHTML('beforeend',`<h3>🏯 Endless Castle</h3><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn alt" data-c="admCsGo">Start boss rush</button><button class="btn alt" data-c="admCsSkip">Skip current room</button><button class="btn alt" data-c="admSb">Give Spirit Blade</button><button class="btn alt" data-c="admCsGate">Go to the gate</button></div>`)}catch(e){}}}
 Object.assign(CMD,{admCsGo:()=>{CMD.close();if(save.lv<CSL_LV)save.lv=CSL_LV;CMD.csGo()},admCsSkip:()=>{if(CR&&CR.m){CR.m.hp=0;kill(CR.m)}},admSb:()=>{if(!save.own.includes('spiritblade'))save.own.push('spiritblade');save.eq.sword='spiritblade';store();notify('⚔️','Spirit Blade added','#4fb8ff')},admCsGate:()=>{CMD.close();const I=IS[0];P.sail=0;tpTo(I.c[0]+210,I.c[1]-80)}});
 if(typeof ADM_MAP!=='undefined')ADM_MAP.unshift([/Castle/,'bosses']);
+/* fix: no island-arrival cutscene in the castle, and never leave the game stuck in cutscene mode */
+{const _sp=csSpawn;csSpawn=function(){if(save.vx)save.vx['i'+CSL.id]=1;if(cine&&(cine.k==='vx'||cine.k==='intro')){cine=null;document.body.classList.remove('cin');P.di=0}return _sp.apply(this,arguments)}}
+setInterval(()=>{if(!cine&&document.body.classList.contains('cin')){document.body.classList.remove('cin');if(P.di>1)P.di=0}},300);
