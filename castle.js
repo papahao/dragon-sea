@@ -135,3 +135,9 @@ if(typeof ADM_MAP!=='undefined')ADM_MAP.unshift([/Castle/,'bosses']);
 /* fix: no island-arrival cutscene in the castle, and never leave the game stuck in cutscene mode */
 {const _sp=csSpawn;csSpawn=function(){if(save.vx)save.vx['i'+CSL.id]=1;if(cine&&(cine.k==='vx'||cine.k==='intro')){cine=null;document.body.classList.remove('cin');P.di=0}return _sp.apply(this,arguments)}}
 setInterval(()=>{if(!cine&&document.body.classList.contains('cin')){document.body.classList.remove('cin');if(P.di>1)P.di=0}},300);
+/* v97: a Castle Gatekeeper on every island */
+{const free=(x,y)=>!npcs.some(n=>D(n.x,n.y,x,y)<110);
+ IS.forEach((I,i)=>{if(i===0||I.secret||I.raid||I.castle||!I.npc)return;const id='csgate'+i;NPC[id]=NPC.csgate;
+  let ok=0;for(const [dx,dy] of [[210,-120],[-210,-120],[210,120],[-210,120],[0,-200],[0,200],[300,0],[-300,0]]){const p=npcSpot(I,dx,dy);if(p&&free(p.x,p.y)){addNpc(id,I,dx,dy);ok=1;break}}
+  if(!ok)addNpc(id,I,210,-120)})}
+{const _on=openNpc;openNpc=function(n){if(n&&/^csgate\d+$/.test(n.id)){curNpc=n;return showGate()}return _on(n)}}
