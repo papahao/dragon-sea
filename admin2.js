@@ -161,16 +161,16 @@ function drawLfus(){const c=cine,t=c.t,cx=W/2,cy=H/2,S=Math.min(W,H)/600;g.fillS
 {const _dk=drawKitCine;drawKitCine=function(){if(cine&&cine.kind==='lfus')return drawLfus();_dk()}}
 
 /* ================= v87: Dark Spark · Red Wrap combo (X twice) · Violet Fusion explodes in place ================= */
-let ZONE_T=0,DS_CD=0,LM5_T=0;
+let ZONE_T=0,DS_CD=0,LM5_T=0,LM1_T=0;
 function darkSparkFx(x,y){addFx({k:'dspark',x,y,dur:.6});addFx({k:'shock',x,y,r:160,dur:.4});DSFLASH=.14;doCallout('DARK SPARK!','#ff3b3b');hitStop=Math.max(hitStop,.09);shake=Math.max(shake,14);tone(80,.35,'square',.07,-30);noise(.3,.09,'bandpass',1200,300);tone(1800,.08,'sawtooth',.03,-1200)
  for(let i=0;i<24;i++){const b=R(0,6.28),s=R(200,600);part(x,y,Math.cos(b)*s,Math.sin(b)*s*.7,R(.3,.6),pick(['#000000','#ff2a2a','#1a0000','#ff6a6a']),R(3,7))}ZONE_T=10}
 let DSFLASH=0;
 FX2.dspark=(o,p,a)=>{g.save();for(let k=0;k<7;k++){const b=k/7*6.283+o.x*.01;let x=o.x,y=o.y-10;g.strokeStyle=k%2?'#ff2a2a':'#000';g.lineWidth=(k%2?3:6)*a+1;g.shadowColor='#ff2a2a';g.shadowBlur=12;g.beginPath();g.moveTo(x,y);for(let q=0;q<5;q++){x+=Math.cos(b+Math.sin(q*7+k)*.6)*28*(1+p);y+=Math.sin(b+Math.cos(q*5+k)*.6)*20*(1+p);g.lineTo(x,y)}g.stroke()}
  g.globalAlpha=a;g.fillStyle='#000';g.beginPath();g.arc(o.x,o.y-10,22*(1-p)+6,0,6.28);g.fill();g.strokeStyle='#ff2a2a';g.lineWidth=3;g.stroke();g.restore()};
 {const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){try{if(src&&src.id==='limitless'&&m&&!m.dead&&dmg>0){if(ZONE_T>0)dmg*=1.2;
-  if(src.dsForce||(DS_CD<=0&&Math.random()<(LM5_T>0?.3:1/12))){dmg*=2.5;DS_CD=.6;darkSparkFx(m.x,m.y)}arguments[1]=dmg}}catch(e){}return _dd.apply(this,arguments)}}
-{const _u=update;update=function(dt){_u(dt);if(ZONE_T>0)ZONE_T-=dt;if(DS_CD>0)DS_CD-=dt;if(LM5_T>0)LM5_T-=dt}}
-{const _r=runAct2;runAct2=function(a){if(a&&a.k==='lm1'&&(LCNT+1)%5===0)LM5_T=.4;return _r.apply(this,arguments)}}
+  if(src.dsForce||(LM1_T>0&&DS_CD<=0&&Math.random()<(LM5_T>0?.3:1/12))){dmg*=2.5;DS_CD=.6;darkSparkFx(m.x,m.y)}arguments[1]=dmg}}catch(e){}return _dd.apply(this,arguments)}}
+{const _u=update;update=function(dt){_u(dt);if(ZONE_T>0)ZONE_T-=dt;if(DS_CD>0)DS_CD-=dt;if(LM5_T>0)LM5_T-=dt;if(LM1_T>0)LM1_T-=dt}}
+{const _r=runAct2;runAct2=function(a){if(a&&a.k==='lm1'){LM1_T=.35;if((LCNT+1)%5===0)LM5_T=.4}return _r.apply(this,arguments)}}
 {const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(DSFLASH>0){g.fillStyle=DSFLASH>.07?'rgba(0,0,0,.85)':'rgba(255,30,30,.35)';g.fillRect(0,0,W,H);DSFLASH-=dt}
  if(ZONE_T>0&&limOn()){const t=`⚡ In the zone ${Math.ceil(ZONE_T)}s · +20% damage`;g.font='bold 13px system-ui';const w=g.measureText(t).width+20,x=W/2-w/2,y=H-(touch?268:244);g.fillStyle='rgba(20,0,0,.75)';g.strokeStyle='#ff3b3b';g.lineWidth=1.5;g.beginPath();g.roundRect(x,y,w,24,12);g.fill();g.stroke();g.fillStyle='#ffb0b0';g.textAlign='center';g.fillText(t,W/2,y+16);g.textAlign='left'}}catch(e){}}}
 /* --- Red Wrap: press X again right after Crimson Repel --- */
@@ -205,3 +205,27 @@ fusionBlast=function(x,y,an,tot,src){const R0=380;addFx({k:'ldome',x,y,r:R0,dur:
  for(const m of targets()){if(m.dead)continue;if(D(m.x,m.y,x,y)<R0+(m.r||20))dealDmg(m,tot*1.05,Math.atan2(m.y-y,m.x-x),1000,{stun:1.2},src)}
  for(let k=0;k<80;k++){const b=R(0,6.28),s=R(250,900);part(x,y,Math.cos(b)*s,Math.sin(b)*s*.7,R(.5,1.2),pick(['#d8a8ff','#ffffff','#9a5aff','#ff9adf']),R(3,9))}
  shake=30;flash=.85;hitStop=.1;LGLOW=.75;SND3.boom();SND4.roar();noise(1,.1,'lowpass',500,80)};
+
+/* v88: the Red Wrap cutscene shows the REAL player and the REAL enemy */
+const _lwOld=drawLwrap;drawLwrap=function(){const c=cine,t=c.t,m=c.tg,cx=W/2,cy=H/2;if(!m||!m.x)return _lwOld();
+ g.fillStyle=`rgba(8,0,6,${Math.min(.92,t*3)})`;g.fillRect(0,0,W,H);
+ if(!c.p0){c.p0={x:P.x,y:P.y};c.m0={x:m.x,y:m.y}}const p0=c.p0,m0=c.m0,an=Math.atan2(m0.y-p0.y,m0.x-p0.x),dist=D(p0.x,p0.y,m0.x,m0.y);
+ const fx=(p0.x+m0.x)/2,fy=(p0.y+m0.y)/2-20,Z=Math.min(2.2,Math.max(1.2,Math.min(W,H)*.55/Math.max(140,dist)));
+ const hit=t>1.25,push=hit?Math.min(1,(t-1.25)/.18)*-46:0,dash=Math.min(1,Math.max(0,(t-1.4)/.35));
+ const ex=m0.x+Math.cos(an)*push,ey=m0.y+Math.sin(an)*push,px=p0.x+(ex-Math.cos(an)*55-p0.x)*dash,py=p0.y+(ey-Math.sin(an)*40-p0.y)*dash;
+ g.save();g.translate(cx,cy);g.scale(Z,Z);g.translate(-fx,-fy);
+ /* ground glow under both */
+ for(const[x,y,col]of[[px,py,'rgba(127,224,255,.25)'],[ex,ey,'rgba(255,60,60,.25)']]){const gr=g.createRadialGradient(x,y+10,2,x,y+10,60);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y+10,60,22,0,0,6.28);g.fill()}
+ const om={x:m.x,y:m.y,fl:m.flash};m.x=ex;m.y=ey;if(t>1.25&&t<1.45)m.flash=.2;try{drawMob(m)}catch(e){}m.x=om.x;m.y=om.y;m.flash=om.fl;
+ const op={x:P.x,y:P.y,f:P.face};P.x=px;P.y=py;P.face=an;try{drawP()}catch(e){}P.x=op.x;P.y=op.y;P.face=op.f;
+ if(dash>0&&dash<1){for(let k=1;k<=4;k++){g.globalAlpha=.25/k;g.fillStyle='#9fe0ff';g.beginPath();g.ellipse(px-Math.cos(an)*k*22,py-14-Math.sin(an)*k*16,11,15,0,0,6.28);g.fill()}g.globalAlpha=1}
+ /* the red orb: leaves your fingertip, curves around the enemy, hits from behind */
+ if(t<1.3){const q=Math.min(1,t/1.25),perp=an+Math.PI/2,R0=Math.max(70,dist*.55);const path=u=>{if(u<.35){const k=u/.35;return[p0.x+Math.cos(an)*dist*.5*k+Math.cos(perp)*R0*Math.sin(k*Math.PI/2),p0.y-12+Math.sin(an)*dist*.5*k+Math.sin(perp)*R0*.7*Math.sin(k*Math.PI/2)]}
+   const k=(u-.35)/.65,b=perp+k*Math.PI*1.1;return[m0.x+Math.cos(b)*R0*(1-k*.6),m0.y-14+Math.sin(b)*R0*.7*(1-k*.6)]};
+  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,80,80,.55)';g.lineWidth=9;g.lineCap='round';g.beginPath();for(let k=0;k<=24;k++){const[x,y]=path(q*k/24);g.lineTo(x,y)}g.stroke();g.restore();const[ox,oy]=path(q);orbFx(ox,oy,14,'rgba(255,90,90,.95)','rgba(220,20,50,.5)',T)}
+ if(t>=1.25&&t<1.6){const q=(t-1.25)/.35;g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,120,120,${1-q})`;g.lineWidth=5;g.beginPath();g.ellipse(ex,ey-14,30+q*80,(30+q*80)*.7,0,0,6.28);g.stroke();g.restore()}
+ if(t>=1.95){const q=Math.min(1,(t-1.95)/.5),hx=(px+ex)/2,hy=(py+ey)/2-16;g.save();g.shadowColor='#ff2a2a';g.shadowBlur=20;for(let k=0;k<10;k++){const b=k/10*6.283;let x=hx,y=hy;g.strokeStyle=k%2?'#ff2a2a':'#000';g.lineWidth=k%2?3:6;g.beginPath();g.moveTo(x,y);for(let qq=0;qq<6;qq++){x+=Math.cos(b+Math.sin(qq*5+k)*.5)*30*q;y+=Math.sin(b+Math.cos(qq*3+k)*.5)*22*q;g.lineTo(x,y)}g.stroke()}g.fillStyle='#000';g.beginPath();g.arc(hx,hy,16*(1-q)+4,0,6.28);g.fill();g.restore()}
+ g.restore();
+ if(t>1.8&&t<1.95){g.fillStyle='#000';g.fillRect(0,0,W,H)}if(t>=1.95&&t<2.1){g.fillStyle=`rgba(255,40,40,${.45-(t-1.95)*3})`;g.fillRect(0,0,W,H)}
+ kcap('RED WRAP','',.2,1.3,'#ff8a8a');kcap('DARK SPARK!','',1.95,2.55,'#ff3b3b');
+ const bh=H*.1*Math.min(1,t*4,(c.dur-t)*4);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)};
