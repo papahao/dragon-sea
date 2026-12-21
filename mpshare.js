@@ -25,14 +25,20 @@ function admPlayers(){return Object.keys(MP.remote||{}).filter(c=>MP.remote[c]).
  pn.insertAdjacentHTML('beforeend',`<h3>👥 Players</h3>${pl.length?`<div class="row"><div><b>Player</b><small>Everyone in your party</small></div><select id="admPl" class="adin">${opts(pl)}</select></div>
   <div class="row"><div><b>Give a fruit</b><small>Goes straight into their bag</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="admPf" class="adin">${opts(FRUIT_IDS().map(k=>[k,ITEMS[k].name+' ('+RAR[ITEMS[k].rar].n+')']))}</select><button class="btn" data-c="admPGive">Give</button></div></div>
   <div class="row"><div><b>Set their level</b><small>1 – ${LVCAP}</small></div><div style="display:flex;gap:6px"><input id="admPlv" type="number" min="1" max="${LVCAP}" value="1" class="adin sm"><button class="btn" data-c="admPLv">Set level</button></div></div>
+  <div class="row"><div><b>Tester access</b><small>Gives them the 🧪 tester panel (no god mode)</small></div><div class="bs"><button class="btn" data-c="admPTst" data-v="1">🧪 Make tester</button><button class="btn alt" data-c="admPTst" data-v="0">Remove tester</button></div></div>
+  <div class="row"><div><b>Limitless style</b><small>Admin-only fighting style — they keep it</small></div><button class="btn" data-c="admPLim">✨ Give Limitless style</button></div>
   <p class="mut" id="admPmsg"></p>`:'<p class="mut">No other players in your party right now. Join or host a multiplayer game first.</p>'}`)}catch(e){console.warn(e)}}}
 const admPmsg=t=>{const e=document.getElementById('admPmsg');if(e)e.textContent=t};
 Object.assign(CMD,{
  admPGive:()=>{const c=val('admPl'),f=val('admPf');if(!c||!ITEMS[f])return;mpSendTo(c,{t:'ag',k:'fruit',id:f,by:myNick()});admPmsg('✅ Sent the '+ITEMS[f].name+' to '+((MP.remote[c]&&MP.remote[c].n)||'that player'))},
+ admPTst:v=>{const c=val('admPl');if(!c)return;const on=v==='1'||v===1;mpSendTo(c,{t:'ag',k:'tester',v:on?1:0,by:myNick()});admPmsg((on?'✅ Made ':'✅ Removed tester from ')+((MP.remote[c]&&MP.remote[c].n)||'that player')+(on?' a tester':''))},
+ admPLim:()=>{const c=val('admPl');if(!c)return;mpSendTo(c,{t:'ag',k:'lim',by:myNick()});admPmsg('✅ Gave the Limitless style to '+((MP.remote[c]&&MP.remote[c].n)||'that player'))},
  admPLv:()=>{const c=val('admPl'),v=Math.round(+val('admPlv')||0);if(!c||!(v>=1))return;mpSendTo(c,{t:'ag',k:'lv',v:Math.min(LVCAP,v),by:myNick()});admPmsg('✅ Set '+((MP.remote[c]&&MP.remote[c].n)||'that player')+'\u2019s level to '+Math.min(LVCAP,v))}});
 function agApply(m){const by=(typeof mpClean==='function'?mpClean(m.by,20):String(m.by||'').slice(0,20))||'Admin';
  if(m.k==='fruit'&&ITEMS[m.id]&&ITEMS[m.id].type==='fruit'){if(save.stored.length<storeCap()){save.stored.push(m.id);banner('🎁 Admin '+by+' gave you a fruit!',ITEMS[m.id].name+' — check your bag (I)')}else{pickups.push({k:'fruit',id:m.id,x:P.x+24,y:P.y+24,cool:1});banner('🎁 Admin '+by+' gave you a fruit!',ITEMS[m.id].name+' — your bag is full, it\u2019s at your feet')}
   burst(P.x,P.y,RAR[ITEMS[m.id].rar].c,24,1);SFX.quest();store()}
+ else if(m.k==='tester'){save.isTester=m.v?1:0;if(!m.v&&!ADM.on){ADM.tester=0;if(menu==='tester')CMD.close()}if(m.v)ADM.god=ADM.on?ADM.god:0;banner(m.v?'🧪 Admin '+by+' made you a tester!':'🧪 Admin '+by+' removed your tester access',m.v?'Press the 🧪 Tester button on your screen':'');SFX.quest();store()}
+ else if(m.k==='lim'){if(!save.own.includes('limitless'))save.own.push('limitless');save.limAdm=1;banner('✨ Admin '+by+' gave you the Limitless fighting style!','Find it in your Bag → Gear');burst(P.x,P.y,'#9fe0ff',30,1);SFX.quest();store()}
  else if(m.k==='lv'){const v=Math.max(1,Math.min(LVCAP,Math.round(+m.v||1))),o=save.lv;save.lv=v;save.xp=0;if(v>o)save.pts+=3*(v-o);P.hp=maxHp();banner('⭐ Admin '+by+' set your level to '+v,'');burst(P.x,P.y,'#ffd23a',24,1);SFX.quest();store()}}
 /* ---------- receiving ---------- */
 {const _rv=mpRecv;mpRecv=function(code,d){try{
