@@ -13,7 +13,7 @@ CMD.abScope=v=>{AB_SCOPE=v==='global'?'global':'server';try{localStorage.setItem
 {const _ar=abRun;abRun=function(k,o,from){o=o||{};if(o.eid){if(AB_SEEN[o.eid]&&from!==MPS.code)return;AB_SEEN[o.eid]=1}const r=_ar.apply(this,arguments);if(o.gl&&AB.by&&!/🌍/.test(AB.by))AB.by+=' 🌍';return r}}
 {const _rv=mpRecv;mpRecv=function(code,d){if(d&&d.t==='abg'){try{const k=String(d.k||''),o=d.o||{};if(!AB_NAMES[k]||!o.eid||AB_SEEN[o.eid])return;abRun(k,o,code);if(inParty())mpParty({t:'ab',k,o})}catch(e){}return}return _rv.apply(this,arguments)}}
 
-let LRTOK=0,LR_LAST=null;
+let LRTOK=0,LR_LAST=null,LZ_LAST=null,LV_LAST=null;
 /* ================= 2. LIMITLESS — admin-only fighting style ================= */
 LOOK.limitless=['#1a1f3a','#e8f2ff','#7fd8ff'];
 ITEMS.limitless={type:'style',name:'Limitless',rar:'godly',col:'#9fe0ff',el:'limitless',b:30,cd:.2,adminOnly:1,
@@ -100,11 +100,11 @@ let LGLOW=0;
   if(LCNT%5===0){const tg=targets().filter(m=>!m.dead&&D(m.x,m.y,P.x,P.y)<240).sort((p,q)=>D(p.x,p.y,P.x,P.y)-D(q.x,q.y,P.x,P.y))[0];
    if(tg){const an=Math.atan2(tg.y-P.y,tg.x-P.x);addFx({k:'lghost',x:P.x,y:P.y,dur:.6});P.x=tg.x+Math.cos(an)*55;P.y=tg.y+Math.sin(an)*40;P.face=an+Math.PI;tone(2200,.08,'sine',.03,-1500)}
    after(.1,()=>{const x=tg?tg.x:hx,y=tg?tg.y:hy;circHit(x,y,90,dmg*2.2,520,{stun:.6},src);addFx({k:'lshock',x,y,r:220,dur:.5});addFx({k:'lring',x,y,r:140,col:'#ffffff',dur:.45});addFx({k:'iflare',x,y,r:150,dur:.3});shake=Math.max(shake,12);flash=Math.max(flash,.25);hitStop=Math.max(hitStop,.05);LGLOW=.4;SND3.boom()})}return true}
- case'lazure':{const c=aimPt(400);LAZ.push({x:c.x,y:c.y,r:a.r,t:0,dur:2.2,tick:0,dmg,src,big:1});addFx({k:'lazure',x:c.x,y:c.y,r0:46,pr:a.r,dur:2.3});addFx({k:'lshock',x:c.x,y:c.y,r:a.r,dur:2.2});doCallout('AZURE PULL','#7fc8ff');tone(160,2,'sine',.06,80);noise(1.6,.05,'lowpass',600,200);LGLOW=.35;return true}
+ case'lazure':{const c=aimPt(400);LAZ.push({x:c.x,y:c.y,r:a.r,t:0,dur:2.2,tick:0,dmg,src,big:1});LZ_LAST={dmg,src,t:performance.now()};addFx({k:'lazure',x:c.x,y:c.y,r0:46,pr:a.r,dur:2.3});addFx({k:'lshock',x:c.x,y:c.y,r:a.r,dur:2.2});doCallout('AZURE PULL','#7fc8ff');tone(160,2,'sine',.06,80);noise(1.6,.05,'lowpass',600,200);LGLOW=.35;return true}
  case'lcrimson':{const an=face,x0=P.x+Math.cos(an)*26,y0=P.y-12+Math.sin(an)*20,tok=++LRTOK;LR_LAST={dmg,src,t:performance.now(),an};addFx({k:'lcrim',x:x0,y:y0,r0:22,r:60,dur:.6});doCallout('CRIMSON REPEL','#ff6a6a');tone(700,.55,'sawtooth',.03,700);P.di=Math.max(P.di||0,.5);
   after(.55,()=>{if(tok!==LRTOK)return;const d=560;addFx({k:'lcrim2',x:x0,y:y0,a:an,d,dur:.4});const hit=new Set();let fused=false;for(let k=1;k<=8;k++)after(k*.045,()=>{if(fused)return;const x=x0+Math.cos(an)*d*k/8,y=y0+Math.sin(an)*d*k/8*.75;{const z=LAZ.find(z=>D(z.x,z.y,x,y)<90);if(z){fused=true;violetFusion(z,an,dmg,src);return}}for(const m of targets()){if(m.dead||hit.has(m))continue;if(D(m.x,m.y,x,y)<a.r*.55+(m.r||20)){hit.add(m);dealDmg(m,dmg,an,m.boss?400:1500,{stun:.8},src);addFx({k:'iflare',x:m.x,y:m.y,r:90,dur:.25})}}if(k===8){addFx({k:'lcrim',x,y,r0:1,r:a.r*1.6,dur:.6});addFx({k:'shock',x,y,r:a.r*1.4,dur:.5});SND3.boom()}});
    for(let i=0;i<30;i++){const b=an+R(-.5,.5),s=R(300,700);part(x0,y0,Math.cos(b)*s,Math.sin(b)*s*.7,R(.4,.8),pick(['#ff4a4a','#ffffff','#ff9a9a']),R(3,7))}shake=Math.max(shake,16);flash=Math.max(flash,.35);hitStop=Math.max(hitStop,.05);LGLOW=.35});return true}
- case'lviolet':{if(!startKitCine('lvio',2.1,{dmg,src,len:a.len,w:a.w,face}))return false;return true}
+ case'lviolet':{if(!startKitCine('lvio',2.1,{dmg,src,len:a.len,w:a.w,face}))return false;LV_LAST={dmg,src,t:performance.now(),face};return true}
  case'ldomain':{if(!startKitCine('ldom',6.5,{dmg,src,r:a.r}))return false;return true}}
  return _r.apply(this,arguments)}}
 /* stronger Azure tick */
@@ -229,3 +229,54 @@ const _lwOld=drawLwrap;drawLwrap=function(){const c=cine,t=c.t,m=c.tg,cx=W/2,cy=
  if(t>1.8&&t<1.95){g.fillStyle='#000';g.fillRect(0,0,W,H)}if(t>=1.95&&t<2.1){g.fillStyle=`rgba(255,40,40,${.45-(t-1.95)*3})`;g.fillRect(0,0,W,H)}
  kcap('RED WRAP','',.2,1.3,'#ff8a8a');kcap('DARK SPARK!','',1.95,2.55,'#ff3b3b');
  const bh=H*.1*Math.min(1,t*4,(c.dur-t)*4);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)};
+
+/* ================= v89: secret double-taps — Azure Spin (Z,Z) and Violet Nova (C,C) ================= */
+let ASPIN=null,ZKEYS=[],CKEYS=[];
+{const _us=useSkill;useSkill=function(i){const now=performance.now();
+ if(limOn()&&!P.dead){
+  if(i===0&&LZ_LAST&&!LZ_LAST.used&&now-LZ_LAST.t<750&&!ASPIN){LZ_LAST.used=1;azureSpin(LZ_LAST.dmg,LZ_LAST.src);for(const k of ZKEYS)if(P.cd[k]>0)P.cd[k]+=2;return}
+  if(i===2&&LV_LAST&&!LV_LAST.used&&now-LV_LAST.t<750&&cine&&cine.kind==='lvio'){LV_LAST.used=1;cine=null;document.body.classList.remove('cin');violetNova(LV_LAST.dmg,LV_LAST.src,LV_LAST.face);for(const k of CKEYS)if(P.cd[k]>0)P.cd[k]+=15;return}}
+ const before=JSON.parse(JSON.stringify(P.cd||{}));const r=_us.apply(this,arguments);try{if(limOn()){const ch=Object.keys(P.cd||{}).filter(k=>(P.cd[k]||0)>(before[k]||0));if(ch.length){if(i===0)ZKEYS=ch;if(i===2)CKEYS=ch}}}catch(e){}return r}}
+/* --- Azure Spin: the blue orb snaps back and orbits you, dragging enemies around --- */
+function azureSpin(dmg,src){const z=LAZ.pop();if(z){for(let i=fx.length-1;i>=0;i--){const f=fx[i];if((f.k==='lazure'||f.k==='lshock')&&Math.abs(f.x-z.x)<2&&Math.abs(f.y-z.y)<2)fx.splice(i,1)}}
+ ASPIN={t:0,dur:3,a:P.face||0,dmg:dmg*1.6,src,tick:0,held:new Set(),x:P.x,y:P.y};doCallout('AZURE SPIN','#7fc8ff');tone(220,2.8,'sine',.05,140);noise(2.6,.04,'bandpass',900,300);LGLOW=.35}
+function spinTick(dt){const s=ASPIN;if(!s)return;s.t+=dt;const sp=7+Math.min(5,s.t*3);s.a+=dt*sp;const R0=115,x=P.x+Math.cos(s.a)*R0,y=P.y-10+Math.sin(s.a)*R0*.72;s.x=x;s.y=y;
+ for(const m of targets()){if(m.dead||m.pvp)continue;if(!s.held.has(m)&&D(m.x,m.y,x,y)<85+(m.r||20)&&!m.boss&&!m.isDragon)s.held.add(m)}
+ for(const m of s.held){if(m.dead){s.held.delete(m);continue}const k=Math.min(1,dt*14);m.x+=(x+Math.cos(s.a+.4)*18-m.x)*k;m.y+=(y+Math.sin(s.a+.4)*14-m.y)*k}
+ s.tick-=dt;if(s.tick<=0){s.tick=.2;for(const m of targets()){if(m.dead)continue;if(D(m.x,m.y,x,y)<75+(m.r||20)||s.held.has(m))dealDmg(m,s.dmg/7,s.a,40,{stun:.3},s.src)}addFx({k:'lring',x,y,r:60,col:'#9fe0ff',dur:.3})}
+ for(let i=0;i<4;i++)part(x+R(-10,10),y+R(-10,10),-Math.sin(s.a)*R(80,200),Math.cos(s.a)*R(60,150),R(.4,.8),pick(['#9fe0ff','#ffffff','#3a7bff']),R(2,5));
+ if(Math.random()<dt*30){const b=R(0,6.28),r=R(140,260);part(P.x+Math.cos(b)*r,P.y+Math.sin(b)*r*.7,(P.x-(P.x+Math.cos(b)*r))*2,(P.y-(P.y+Math.sin(b)*r*.7))*2,.45,'#bfefff',2)}
+ if(s.t>=s.dur){for(const m of s.held){if(m.dead)continue;const an=Math.atan2(m.y-P.y,m.x-P.x);dealDmg(m,s.dmg*.25,an,1100,{stun:.7},s.src)}circHit(x,y,140,s.dmg*.2,600,{stun:.5},s.src);addFx({k:'lshock',x,y,r:240,dur:.5});addFx({k:'lring',x,y,r:180,col:'#ffffff',dur:.5});shake=Math.max(shake,14);flash=Math.max(flash,.3);SND3.boom();ASPIN=null}}
+{const _u=update;update=function(dt){_u(dt);try{if(gameOn&&ASPIN&&!cine)spinTick(dt)}catch(e){console.warn(e)}}}
+{const _dP=drawP;drawP=function(){_dP.apply(this,arguments);try{const s=ASPIN;if(!s)return;g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(127,200,255,.55)';g.lineWidth=8;g.lineCap='round';g.beginPath();for(let k=0;k<=18;k++){const a=s.a-k*.12,r=115-k*1.5;g.lineTo(P.x+Math.cos(a)*r,P.y-10+Math.sin(a)*r*.72)}g.stroke();g.restore();orbFx(s.x,s.y,22,'rgba(110,190,255,.95)','rgba(30,80,255,.45)',T)}catch(e){}}}
+/* --- Violet Nova: a giant purple orb thrown like a nuke --- */
+function violetNova(dmg,src,face){const an=face||P.face||0,tx=P.x+Math.cos(an)*320,ty=P.y+Math.sin(an)*240,c={dmg:dmg*2,src,an,tx,ty};
+ if(startKitCine('lnova',3.6,c)){try{if(typeof duelOn==='function'&&duelOn())mpSendTo(MP.duel.opp,{t:'dcine',k:'kit',kind:'lnova',dur:3.6,id:'limitless',i:2,n:typeof mpName==='function'?mpName():''})}catch(e){}}else novaBoom(c)}
+function novaBoom(c){const x=c.tx,y=c.ty,R0=520;addFx({k:'ldome',x,y,r:R0,dur:1.4});addFx({k:'lcrater',x,y:y+10,r:R0*.85,dur:7});addFx({k:'lring',x,y,r:R0*1.3,col:'#d8a8ff',dur:1});addFx({k:'shock',x,y,r:R0*1.6,dur:1});addFx({k:'iflare',x,y,r:R0*1.1,dur:.6});
+ for(const m of targets()){if(m.dead)continue;if(D(m.x,m.y,x,y)<R0+(m.r||20))dealDmg(m,c.dmg,Math.atan2(m.y-y,m.x-x),1400,{stun:1.5},c.src)}
+ for(let k=0;k<120;k++){const b=R(0,6.28),s=R(300,1100);part(x,y,Math.cos(b)*s,Math.sin(b)*s*.7,R(.6,1.4),pick(['#d8a8ff','#ffffff','#9a5aff','#ff9adf']),R(3,10))}shake=34;flash=1;hitStop=.12;LGLOW=.9;SND3.boom();SND4.roar();noise(1.4,.12,'lowpass',400,60)}
+function drawLnova(){const c=cine,t=c.t,cx=W/2,cy=H/2;g.fillStyle=`rgba(6,0,12,${Math.min(.9,t*3)})`;g.fillRect(0,0,W,H);
+ const Z=t<2.1?1.6:1.6-Math.min(.75,(t-2.1)*1.5);const fx0=P.x+Math.cos(c.an)*Math.min(1,Math.max(0,(t-1.4)/.7))*160,fy0=P.y-60+Math.sin(c.an)*Math.min(1,Math.max(0,(t-1.4)/.7))*120;
+ g.save();g.translate(cx,cy);g.scale(Z,Z);g.translate(-fx0,-fy0);
+ try{const of=P.face;P.face=c.an;drawP();P.face=of}catch(e){}
+ for(const m of targets()){if(m.dead||m.pvp||D(m.x,m.y,c.tx,c.ty)>700)continue;try{drawMob(m)}catch(e){}}
+ const grow=Math.min(1,t/1.3),hx=P.x,hy=P.y-70;let ox=hx,oy=hy-grow*30,or=8+grow*46;
+ if(t>1.4&&t<2.1){const q=(t-1.4)/.7;ox=hx+(c.tx-hx)*q*q;oy=(hy-30)+(c.ty-20-(hy-30))*q*q-Math.sin(q*Math.PI)*80;or=54-q*10}
+ if(t<2.1){g.save();g.globalCompositeOperation='lighter';for(let k=0;k<4;k++){g.strokeStyle=`rgba(200,140,255,${.25-k*.05})`;g.lineWidth=2;g.beginPath();g.ellipse(ox,oy,or*(1.6+k*.4+.1*Math.sin(T*8+k)),or*(1.2+k*.3),T*(k%2?1:-1),0,6.28);g.stroke()}g.restore();orbFx(ox,oy,or,'rgba(215,150,255,.98)','rgba(120,40,220,.6)',T)}
+ if(t>=2.1&&t<2.4){C(c.tx,c.ty-10,6,'#fff')}
+ if(t>=2.4){const q=Math.min(1,(t-2.4)/1),R0=520*q,x=c.tx,y=c.ty;g.save();g.globalCompositeOperation='lighter';
+  const gr=g.createRadialGradient(x,y,R0*.05,x,y,R0);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.4,'rgba(220,150,255,.8)');gr.addColorStop(1,'rgba(110,30,210,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,R0,R0*.6,0,0,6.28);g.fill();
+  const sh=q*q,cw=60+120*q,cap=140*q+40;g.fillStyle=`rgba(200,130,255,${.7*(1-q*.3)})`;g.fillRect(x-cw*.25,y-sh*380,cw*.5,sh*380);
+  const cg=g.createRadialGradient(x,y-sh*380,5,x,y-sh*380,cap);cg.addColorStop(0,'rgba(255,240,255,.95)');cg.addColorStop(.5,'rgba(200,120,255,.8)');cg.addColorStop(1,'rgba(110,30,210,0)');g.fillStyle=cg;g.beginPath();g.ellipse(x,y-sh*380,cap*1.3,cap*.7,0,0,6.28);g.fill();
+  g.strokeStyle=`rgba(255,220,255,${1-q})`;g.lineWidth=6;g.beginPath();g.ellipse(x,y,R0*1.5,R0*.9,0,0,6.28);g.stroke();g.restore()}
+ g.restore();
+ if(t>2.1&&t<2.4){g.fillStyle='#000';g.fillRect(0,0,W,H);C(cx+(c.tx-fx0)*Z,cy+(c.ty-fy0)*Z,4,'#fff')}if(t>=2.4&&t<2.6){g.fillStyle=`rgba(255,255,255,${1-(t-2.4)*5})`;g.fillRect(0,0,W,H)}
+ kcap('VIOLET NOVA','',.3,2,'#e0b8ff');if(t>3.35){g.fillStyle=`rgba(255,255,255,${(t-3.35)/.25})`;g.fillRect(0,0,W,H)}
+ const bh=H*.1*Math.min(1,t*4,(c.dur-t)*4);g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+{const _uk=upKitCine;upKitCine=function(dt){if(cine&&cine.kind==='lnova'){const c=cine;cam.zk=1;c.m.x=P.x;c.m.y=P.y;if(c.t>.05&&kOnce('n0'))tone(120,1.4,'sine',.07,180);if(c.t>1.4&&kOnce('n1'))noise(.6,.06,'highpass',3000,800);if(c.t>2.4&&kOnce('n2')){SND3.boom();SND4.roar();shake=20;noise(1.2,.12,'lowpass',300,60)}
+  if(c.t+dt>=c.dur&&kOnce('nend')){const cc=c;setTimeout(()=>{if(!cc.spect&&cc.tx!==undefined)novaBoom(cc)},20)}}_uk(dt)}}
+{const _dk=drawKitCine;drawKitCine=function(){if(cine&&cine.kind==='lnova'){if(cine.tx===undefined){cine.an=0;cine.tx=P.x+200;cine.ty=P.y}return drawLnova()}_dk()}}
+/* Violet Nova input: the second C press happens while Violet Collapse's cutscene is playing, so listen for it directly */
+function novaTry(){if(!(limOn()&&cine&&cine.kind==='lvio'&&LV_LAST&&!LV_LAST.used&&performance.now()-LV_LAST.t<750))return false;useSkill(2);return true}
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key&&e.key.toLowerCase()==='c'&&novaTry()){e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener('pointerdown',e=>{if(typeof touch!=='undefined'&&touch&&novaTry()){e.stopImmediatePropagation()}},true);
