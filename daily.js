@@ -12,7 +12,7 @@ const LOGIN=[
  {ic:'🐉',n:'Dragon Scales',d:()=>'2 Dragon Scales',give:()=>{save.scales=(save.scales||0)+2}},
  {ic:'🍎',n:'Fruit!',d:()=>'A random fruit',give:()=>dropFruit(P.x+40,P.y+30,1)}];
 function dlCheck(){dlInit();const t=dayNo(),L=save.dl;if(L.last===t)return;L.streak=L.last===t-1?L.streak%7+1:1;L.last=t;L.claimed=0;store();setTimeout(showLogin,900)}
-function showLogin(){dlInit();const L=save.dl;if(cine||!gameOn){setTimeout(showLogin,1500);return}
+function showLogin(){dlInit();const L=save.dl;if(cine||!gameOn||(typeof nickNeeded==='function'&&nickNeeded())){setTimeout(showLogin,1500);return}
  open(`<h2>📅 Daily reward</h2><p>Play every day to build your streak. Day 7 gives a fruit! Miss a day and the streak starts again.</p>
  <div class="dlg">${LOGIN.map((r,i)=>{const d=i+1,st=d<L.streak||(d===L.streak&&L.claimed)?'got':d===L.streak?'now':'';return`<div class="dld ${st}"><small>Day ${d}</small><i>${st==='got'?'✅':r.ic}</i><b>${r.n}</b><small>${r.d()}</small></div>`}).join('')}</div>
  <div class="acts">${L.claimed?'<button class="btn alt" data-c="close">Come back tomorrow!</button>':`<button class="btn" data-c="dlClaim">Claim day ${L.streak}</button>`}</div>`,'login')}

@@ -116,7 +116,7 @@ let hintLv=null;
  if(P.dead)hint('dead','You were defeated! You respawn on the island. Use potions (R) and dash (Space) to survive.','你被打倒了！你會在島上復活。用藥水（R）和衝刺（空白鍵）來活下去。');
  if(P.sail)hint('sail','You\'re sailing! Steer with W A S D. Follow the gold arrow to the next island.','你正在航海！用 W A S D 操控。跟著金色箭頭前往下一座島。');
  if(TUT){const st=TUT_STEPS[TUT.i];if(st&&!st.next&&st.ok(TUT.s)){SFX.quest&&SFX.quest();TUT.i++;tutShow()}}
- else if(!save.tutDone&&!save.tutOffered&&save.lv<=3&&!cine&&!isOpen()&&!P.sail){save.tutOffered=1;setTimeout(()=>{if(!cine&&!isOpen())tutBegin()},800)}}catch(e){console.warn(e)}}}
+ else if(!save.tutDone&&!save.tutOffered&&save.lv<=3&&!cine&&!isOpen()&&!P.sail&&!(typeof nickNeeded==='function'&&nickNeeded())){save.tutOffered=1;setTimeout(()=>{if(!cine&&!isOpen())tutBegin()},800)}}catch(e){console.warn(e)}}}
 
 /* ================= 6. settings: language + tutorial ================= */
 {const _rs=renderSettings;renderSettings=function(){_rs.apply(this,arguments);try{pn.insertAdjacentHTML('beforeend',`<h3>🌐 ${L('Language','語言')}</h3><div class="row"><div><b>${L('Language','語言')}</b><small>English / 繁體中文</small></div><div class="bs"><button class="btn ${LANG==='en'?'':'alt'}" data-c="setLang" data-v="en">English</button><button class="btn ${LANG==='zh'?'':'alt'}" data-c="setLang" data-v="zh">繁體中文</button></div></div>
