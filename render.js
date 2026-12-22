@@ -280,7 +280,7 @@ function hud(){g.textAlign='left';const sm=W<640;const cH=cine?0:compass(sm);
  g.save();g.translate(mx,my);g.rotate(P.sail?boat.a:P.face);g.fillStyle='#fff';g.beginPath();g.moveTo(7,0);g.lineTo(-5,-5);g.lineTo(-5,5);g.fill();g.restore();
  const here=landAt(P.x,P.y);label(mx,my+mr+16,here?here.name:P.sail?'Open sea':'',  '#f6ead0',12);
  // hotbar
- if(!P.sail||['gun','fruit'].includes(SLOTS[save.slot])){const n=4,sz=sm?38:46,gap=8,tw=n*sz+(n-1)*gap,hx=touch?14:(W-tw)/2,hy=touch?H-sz-14:H-sz-14;
+ if(!P.sail||['gun','fruit'].includes(SLOTS[save.slot])){const n=4,sz=sm?38:46,gap=8,tw=n*sz+(n-1)*gap,hx=touch?14:(W-tw)/2,hy=touch?H-sz-14:H-sz-14;HBR={hx,hy,sz,gap,on:(!touch||W>500),k:typeof HUS!=="undefined"&&HUS||1};
   if(!touch||W>500)for(let i=0;i<4;i++){const x=hx+i*(sz+gap),id=save.eq[SLOTS[i]];g.fillStyle=i===save.slot?'rgba(242,193,78,.95)':'rgba(6,26,41,.8)';rr(x,hy,sz,sz,10);g.fill();
    if(id)iconAt(x+sz/2,hy+sz/2,sz*.36,id);else{g.fillStyle='#ffffff44';g.font='800 10px Nunito,sans-serif';g.textAlign='center';g.fillText('empty',x+sz/2,hy+sz/2+4)}
    if(!touch)label(x+8,hy+12,String(i+1),'#fff',11)}
