@@ -16,7 +16,7 @@ function giveBoat(k){save.boats=save.boats||[];if(!save.boats.includes(k))save.b
 drawBoat=function(){if(!vis(boat.x,boat.y,140))return;const B=curBoat(),s=B.sc,x=boat.x,y=boat.y+Math.sin(T*2)*2,sp=Math.hypot(boat.vx,boat.vy);
  g.save();g.translate(x,y);g.rotate(boat.a+1.5708);g.scale(s,s);
  E(4,6,24,38,'rgba(0,0,0,.2)');
- if(sp>150){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;for(const sd of[-1,1]){g.beginPath();g.moveTo(sd*14,-30);g.quadraticCurveTo(sd*30,10,sd*(34+sp*.02),48);g.stroke()}}
+ if(sp>150&&typeof WAKE2==='undefined'){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;for(const sd of[-1,1]){g.beginPath();g.moveTo(sd*14,-30);g.quadraticCurveTo(sd*30,10,sd*(34+sp*.02),48);g.stroke()}}
  g.fillStyle=B.hull;g.beginPath();g.moveTo(0,-44);g.quadraticCurveTo(26,-18,22,26);g.quadraticCurveTo(0,40,-22,26);g.quadraticCurveTo(-26,-18,0,-44);g.fill();
  g.strokeStyle=B.stripe;g.lineWidth=2.5;g.beginPath();g.moveTo(-19,22);g.quadraticCurveTo(-23,-16,0,-40);g.quadraticCurveTo(23,-16,19,22);g.stroke();
  E(0,0,16,28,B.deck);g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;for(let i=-20;i<=20;i+=8){g.beginPath();g.moveTo(-13,i);g.lineTo(13,i);g.stroke()}

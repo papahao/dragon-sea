@@ -365,7 +365,7 @@ function upP(dt){
  if(P.sail){const sb=(save.trink&&save.trink.sailor?1.2:1)*boatMul(),acc=900*sb,mx=470*sb;boat.vx+=ix*acc*dt;boat.vy+=iy*acc*dt;const k=Math.exp(-1.6*dt);boat.vx*=k;boat.vy*=k;const s=Math.hypot(boat.vx,boat.vy);if(s>mx){boat.vx*=mx/s;boat.vy*=mx/s}
   if(s>20)boat.a+=AD(Math.atan2(boat.vy,boat.vx),boat.a)*Math.min(1,dt*4);
   const nx=boat.x+boat.vx*dt,ny=boat.y+boat.vy*dt,sp0=Math.hypot(boat.vx,boat.vy)||1,fx=boat.vx/sp0,fy=boat.vy/sp0,okW=(x,y)=>water(x,y)&&water(x+fx*28,y+fy*28);const ox=boat.x,oy=boat.y;if(okW(nx,ny)){boat.x=nx;boat.y=ny}else if(okW(nx,boat.y)){boat.x=nx;boat.vy*=.3}else if(okW(boat.x,ny)){boat.y=ny;boat.vx*=.3}else{boat.vx*=-.2;boat.vy*=-.2}if(typeof boatUnstick==='function')boatUnstick(dt,(ix||iy)&&D(ox,oy,boat.x,boat.y)<.5)
-  P.x=boat.x;P.y=boat.y;if(s>120&&Math.random()<.5)part(boat.x-Math.cos(boat.a)*30+R(-8,8),boat.y-Math.sin(boat.a)*30+R(-8,8),0,0,.8,'rgba(255,255,255,.7)',R(3,6));
+  P.x=boat.x;P.y=boat.y;if(s>120&&typeof WAKE2==='undefined'&&Math.random()<.5)part(boat.x-Math.cos(boat.a)*30+R(-8,8),boat.y-Math.sin(boat.a)*30+R(-8,8),0,0,.8,'rgba(255,255,255,.7)',R(3,6));
   for(const b of barrels)if(b.on&&D(b.x,b.y,boat.x,boat.y)<50){b.on=0;const c=Math.round(R(20,60)*(1+save.lv*.6)*(hasP('seadog')?2:1)*coinMul());save.coins+=c;text(b.x,b.y-30,'+'+c+' coins','#f2c14e',15);SFX.coin();burst(b.x,b.y,'#8a5a32',12);if(Math.random()<.15)dropFruitSea(b);after(60,()=>placeBarrel(b))}
   seaSail(dt);return}
  if(P.leap){const L=P.leap;L.t+=dt;const k=Math.min(1,L.t/L.dur);const nx=L.sx+(L.tx-L.sx)*k,ny=L.sy+(L.ty-L.sy)*k;if(walk(nx,ny,1)){P.x=nx;P.y=ny}P.z=Math.sin(k*Math.PI)*70;
