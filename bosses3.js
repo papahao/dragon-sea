@@ -1,9 +1,9 @@
 /* Dragon Sea — v100: stronger bosses, rage phases and signature moves */
 const BIMP=m=>!!(m.cdem||m.t==='seraphon'||m.t==='cataclysm'||(m.e&&(m.e.world||m.e.raid)));
 /* 1. stats: more health, more damage, attacks more often */
-{const _mk=mk;mk=function(t,x,y,isl,elite){const m=_mk.apply(this,arguments);try{if(m&&m.boss&&!m.b3){const imp=BIMP(m),h=imp?1.8:1.5,d=imp?1.6:1.4;m.max=Math.round(m.max*h);m.hp=m.max;m.dmg=Math.round(m.dmg*d);m.b3=1}}catch(e){}return m}}
+{const _mk=mk;mk=function(t,x,y,isl,elite){const m=_mk.apply(this,arguments);try{if(m&&m.boss&&!m.b3){const imp=BIMP(m),lv=m.lv||1,h=imp?(lv<=30?1.35:1.5):(lv<=15?1.15:lv<=35?1.25:1.35),d=imp?1.6:1.4;m.max=Math.round(m.max*h);m.hp=m.max;m.dmg=Math.round(m.dmg*d);m.b3=1}}catch(e){}return m}}
 {const _bm=bossMove;bossMove=function(m,a){const r=_bm.apply(this,arguments);if(m.spT>0)m.spT*=.85;return r}}
-{const _cs=csSpawn;csSpawn=function(){_cs.apply(this,arguments);const m=CR&&CR.m;if(m&&!m.b3c){m.b3c=1;m.max=Math.round(m.max*1.5);m.hp=m.max;m.dmg=Math.round(edmg(m.lv)*1.5);m.sigT=R(3,5)}}}
+{const _cs=csSpawn;csSpawn=function(){_cs.apply(this,arguments);const m=CR&&CR.m;if(m&&!m.b3c){m.b3c=1;m.max=Math.round(m.max*1.3);m.hp=m.max;m.dmg=Math.round(edmg(m.lv)*1.5);m.sigT=R(3,5)}}}
 /* fair: one hit can't take more than about a third of your health in a boss fight */
 let B3NEAR=-9;
 {const _hp=hurtP;hurtP=function(d,eff,soft){if(T-B3NEAR<.6&&!(MP.duel&&MP.duel.t>0)){const cap=maxHp()*.34;if(d>cap)d=cap}return _hp.call(this,d,eff,soft)}}
