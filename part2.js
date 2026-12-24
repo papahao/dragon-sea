@@ -41,7 +41,7 @@ function p2drawGround(I){const B=p2bake(I);
   if(o.k==='patch'){g.fillStyle=o.l?B.gL:B.gD;g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,6.283);g.fill()}}
  const sw=Math.sin(T*1.7);g.lineCap='round';
  for(const o of B.G){if(o.x<VX0-10||o.x>VX1+10||o.y<VY0-10||o.y>VY1+10)continue;
-  if(o.k==='tuft'){const s=o.s,w=sw*1.5*s+Math.sin(T*2+o.x*.01)*1.2;g.strokeStyle=o.f<.5?B.tuft:B.tuft2;g.lineWidth=1.6;g.beginPath();g.moveTo(o.x-3*s,o.y);g.lineTo(o.x-4*s+w,o.y-7*s);g.moveTo(o.x,o.y);g.lineTo(o.x+w,o.y-9*s);g.moveTo(o.x+3*s,o.y);g.lineTo(o.x+4*s+w,o.y-6*s);g.stroke()}
+  if(o.k==='tuft'){const s=o.s,w=sw*1.5*s+Math.sin(T*2+o.x*.01)*1.2+(typeof scPush==='function'?scPush(o.x,o.y):0);g.strokeStyle=o.f<.5?B.tuft:B.tuft2;g.lineWidth=1.6;g.beginPath();g.moveTo(o.x-3*s,o.y);g.lineTo(o.x-4*s+w,o.y-7*s);g.moveTo(o.x,o.y);g.lineTo(o.x+w,o.y-9*s);g.moveTo(o.x+3*s,o.y);g.lineTo(o.x+4*s+w,o.y-6*s);g.stroke()}
   else if(o.k==='flower'){g.strokeStyle=B.tuft;g.lineWidth=1.2;g.beginPath();g.moveTo(o.x,o.y);g.lineTo(o.x,o.y-6);g.stroke();g.fillStyle=o.c;for(let i=0;i<5;i++){const a=i/5*6.283;g.beginPath();g.arc(o.x+Math.cos(a)*2.4,o.y-7+Math.sin(a)*2.4,1.7,0,6.283);g.fill()}g.fillStyle='#ffd23a';g.beginPath();g.arc(o.x,o.y-7,1.3,0,6.283);g.fill()}
   else if(o.k==='spark'){const a=.4+.5*Math.sin(T*3+o.x);g.fillStyle=`rgba(255,255,255,${Math.max(0,a)})`;g.fillRect(o.x-1,o.y-1,2,2)}}}
 {const _di=drawIsland;drawIsland=function(I){if(!p2normal(I)||!STG2.hq)return _di.apply(this,arguments);const b=I.bb;if(b[2]<VX0-140||b[0]>VX1+140||b[3]<VY0-140||b[1]>VY1+140)return;
