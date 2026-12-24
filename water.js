@@ -16,7 +16,7 @@ const wNormal=()=>!((typeof RC!=='undefined'&&D(cam.x,cam.y,RC.x,RC.y)<2600)||(t
 {const _ds=drawSea;drawSea=function(){if(!STG2.hq||!wNormal())return _ds.apply(this,arguments);
   const zz=Z*cam.z,q=Math.max(.35,(typeof DPR!=='undefined'?DPR:1)*zz*.5),cw=Math.ceil((VX1-VX0)*q)+2,ch=Math.ceil((VY1-VY0)*q)+2;if(WOC.width!==cw||WOC.height!==ch){WOC.width=cw;WOC.height=ch}
   const x=WOX;x.setTransform(q,0,0,q,-VX0*q,-VY0*q);const gr=x.createLinearGradient(0,VY0,0,VY1);gr.addColorStop(0,'#1d6a92');gr.addColorStop(1,'#175a80');x.fillStyle=gr;x.fillRect(VX0-60,VY0-60,VX1-VX0+120,VY1-VY0+120);
-  wFill(x,wPatX(x,'pd'),T*4,T*2.5,6,.55);wFill(x,wPatX(x,'pa'),T*9,T*5,2.6,.28,'lighter');wFill(x,wPatX(x,'pb'),-T*7,T*6+130,3.7,.2,'lighter');
+  wFill(x,wPatX(x,'pd'),T*4,T*2.5,6,.55);wFill(x,wPatX(x,'pa'),T*9,T*5,2.6,.28,'lighter');if(!STG2.lite)wFill(x,wPatX(x,'pb'),-T*7,T*6+130,3.7,.2,'lighter');
   g.imageSmoothingEnabled=true;g.drawImage(WOC,0,0,cw,ch,VX0,VY0,cw/q,ch/q);
   // long, gentle swells
   g.lineCap='round';for(let k=0;k<2;k++){g.strokeStyle=`rgba(255,255,255,${k?.05:.08})`;g.lineWidth=k?6:3;const sp=k?260:170;

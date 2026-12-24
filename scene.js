@@ -75,17 +75,17 @@ function scDrawProps(I){const B=scBake(I),night=nightAmt();for(const o of B.G){i
   case'barrel':shd(x,y+8,11,4);g.fillStyle='#8a5a30';g.beginPath();g.ellipse(x,y-4,10,13,0,0,6.283);g.fill();g.fillStyle='#4a4a50';g.fillRect(x-10,y-11,20,2.5);g.fillRect(x-10,y+1,20,2.5);g.fillStyle='#a87040';g.beginPath();g.ellipse(x,y-15,8,3,0,0,6.283);g.fill();break;
   case'lantern':{shd(x,y+4,6,2);g.fillStyle='#3a2a1a';g.fillRect(x-1.5,y-34,3,36);g.fillRect(x-1.5,y-34,10,2.5);const on=night>.15,fl=.8+.2*Math.sin(T*9+x);g.fillStyle=on?`rgba(255,${200*fl|0},90,1)`:'#c8a060';g.fillRect(x+5,y-31,7,9);g.strokeStyle='#2a1a0a';g.lineWidth=1;g.strokeRect(x+5,y-31,7,9);
    if(on){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x+8,y-27,1,x+8,y-27,40);gr.addColorStop(0,`rgba(255,190,90,${.5*night*fl})`);gr.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gr;g.beginPath();g.arc(x+8,y-27,40,0,6.283);g.fill();g.restore()}break}}}}
-{const _di=drawIsland;drawIsland=function(I){if(!STG2.hq||!p2normal(I))return _di.apply(this,arguments);const b=I.bb;if(b[2]<VX0-140||b[0]>VX1+140||b[3]<VY0-140||b[1]>VY1+140)return;scDrawUnder(I);_di.apply(this,arguments);scDrawWash(I);scDrawProps(I)}}
+{const _di=drawIsland;drawIsland=function(I){if(!STG2.hq||!p2normal(I))return _di.apply(this,arguments);const b=I.bb;if(b[2]<VX0-140||b[0]>VX1+140||b[3]<VY0-140||b[1]>VY1+140)return;scDrawUnder(I);_di.apply(this,arguments);scDrawWash(I);if(!STG2.lite)scDrawProps(I)}}
 /* ---------- 3. light: sunbeams, lanterns at night, sunset and moonlight on the water ---------- */
 {const _ds=drawSea;drawSea=function(){_ds.apply(this,arguments);if(!STG2.hq)return;const du=typeof duskAmt==='function'?duskAmt():0,n=nightAmt();if(du<.05&&n<.25)return;
   const zz=Z*cam.z,cx=cam.x+(W*.28)/zz,col=n>.5?'200,220,255':'255,170,90',a=n>.5?.35*n:.45*du;g.fillStyle=`rgba(${col},${a})`;for(let y=Math.floor(VY0/26)*26;y<VY1;y+=26){const k=Math.sin(y*.11+T*2)*.5+.5,w=(20+40*k)*(.6+.4*Math.sin(y*.07-T)),x=cx+Math.sin(y*.05+T*1.3)*14;g.globalAlpha=.4+.6*k;g.fillRect(x-w/2,y,w,2.2)}g.globalAlpha=1}}
-{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);if(!STG2.hq||!gameOn||cine||!fxOn())return;const n=nightAmt();if(n>.3||P.sail)return;const I=landAt(P.x,P.y);if(!I||!p2normal(I)||I.deco==='snow'&&typeof WXC!=='undefined'&&WXC!=='clear')return;
+{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);if(!STG2.hq||STG2.lite||!gameOn||cine||!fxOn())return;const n=nightAmt();if(n>.3||P.sail)return;const I=landAt(P.x,P.y);if(!I||!p2normal(I)||I.deco==='snow'&&typeof WXC!=='undefined'&&WXC!=='clear')return;
   g.save();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const x=((i*0.31+T*.006)%1)*W*1.4-W*.2,w=60+i*30;const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'rgba(255,245,200,0)');gr.addColorStop(.5,`rgba(255,245,200,${.045*(1-n*3)})`);gr.addColorStop(1,'rgba(255,245,200,0)');g.fillStyle=gr;g.beginPath();g.moveTo(x,0);g.lineTo(x+w,0);g.lineTo(x+w-H*.5,H);g.lineTo(x-H*.5,H);g.closePath();g.fill()}g.restore()}}
 /* ---------- 5. little creatures and details ---------- */
 const CRAB=[],GULL=[],BFLY=[],FFLY=[],WETP=[];let scT=0,wetT=0,brT=0,pz0=0,psail0=0;
 function scNearSand(){for(let k=0;k<10;k++){const x=R(VX0+30,VX1-30),y=R(VY0+30,VY1-30);if(p2onSand(x,y))return[x,y]}return null}
 function scNearGrass(){for(let k=0;k<10;k++){const x=R(VX0+30,VX1-30),y=R(VY0+30,VY1-30);const I=landAt(x,y);if(I&&p2normal(I)&&p2inG(I,x,y,.84))return[x,y,I]}return null}
-{const _uf=upFx;upFx=function(dt){_uf.apply(this,arguments);if(!gameOn||!STG2.hq)return;const night=nightAmt();scT-=dt;
+{const _uf=upFx;upFx=function(dt){_uf.apply(this,arguments);if(!gameOn||!STG2.hq||STG2.lite)return;const night=nightAmt();scT-=dt;
   if(scT<=0){scT=1.2;if(CRAB.length<3){const p=scNearSand();if(p)CRAB.push({x:p[0],y:p[1],t:0,dir:Math.random()<.5?1:-1,run:0})}
    if(GULL.length<2&&Math.random()<.35){const p=scNearSand();if(p)GULL.push({x:p[0],y:p[1],tx:p[0],ty:p[1],st:'in',t:0,fx:p[0]+R(-500,500),fy:p[1]-400})}
    if(night<.3&&BFLY.length<4){const p=scNearGrass();if(p&&!p2bake(p[2]).snow)BFLY.push({x:p[0],y:p[1],t:0,c:pick(['#ffd23a','#ff9ad8','#9ad8ff','#ffffff']),ph:R(0,6)})}
@@ -108,7 +108,7 @@ function scDrawLife(){const night=nightAmt();
   else{const w=Math.sin(s.t*14)*6;g.strokeStyle='#e8eef2';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(s.x-10,s.y-w);g.quadraticCurveTo(s.x-4,s.y-4,s.x,s.y);g.quadraticCurveTo(s.x+4,s.y-4,s.x+10,s.y-w);g.stroke()}}
  for(const b of BFLY){if(!vis(b.x,b.y,30))continue;const f=Math.abs(Math.sin(T*16+b.ph));g.fillStyle=b.c;g.beginPath();g.ellipse(b.x-3*f,b.y-12,4*f+.5,3,-.4,0,6.283);g.ellipse(b.x+3*f,b.y-12,4*f+.5,3,.4,0,6.283);g.fill();g.fillStyle='#222';g.fillRect(b.x-.5,b.y-15,1,6)}
  if(night>.3){g.save();g.globalCompositeOperation='lighter';for(const f of FFLY){if(!vis(f.x,f.y,30))continue;const a=(.5+.5*Math.sin(T*3+f.ph))*Math.min(1,f.t)*night;const gr=g.createRadialGradient(f.x,f.y-18,0,f.x,f.y-18,10);gr.addColorStop(0,`rgba(220,255,140,${a})`);gr.addColorStop(1,'rgba(200,255,100,0)');g.fillStyle=gr;g.beginPath();g.arc(f.x,f.y-18,10,0,6.283);g.fill()}g.restore()}}
-{const _sw=drawSeaWorld;drawSeaWorld=function(){const r=_sw.apply(this,arguments);try{if(STG2.hq)scDrawLife()}catch(e){}return r}}
+{const _sw=drawSeaWorld;drawSeaWorld=function(){const r=_sw.apply(this,arguments);try{if(STG2.hq&&!STG2.lite)scDrawLife()}catch(e){}return r}}
 /* damage numbers show what kind of hit it was */
 {const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){const n0=texts.length;const r=_dd.apply(this,arguments);try{if(eff&&texts.length>n0){const c=eff.burn?'#ff8a3a':(eff.slow||eff.frz||eff.freeze)?'#9fe0ff':(eff.poison||eff.venom)?'#9aff5a':eff.stun?'#ffe27a':null;if(c)for(let i=n0;i<texts.length;i++)if(/^[\d,]+!?$/.test(texts[i].s))texts[i].c=c}}catch(e){}return r}}
 /* grass bends away when you walk through it */
