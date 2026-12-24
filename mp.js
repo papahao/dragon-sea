@@ -1,5 +1,5 @@
 /* Dragon Sea — v45 multiplayer: friends (join any time), party worlds, chat, duels. Peer-to-peer via PeerJS. */
-const MPK='dragonSea.mp',MP_MAX=6;
+const MPK='dragonSea.mp',MP_MAX=8;
 let MPS=(()=>{try{return JSON.parse(localStorage.getItem(MPK))||{}}catch(e){return{}}})();
 const mpStore=()=>{try{localStorage.setItem(MPK,JSON.stringify(MPS))}catch(e){}};
 if(!MPS.code){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';MPS.code=Array.from({length:6},()=>A[Math.random()*A.length|0]).join('');mpStore()}
@@ -89,7 +89,7 @@ function mpRecv(code,d){if(MPS.blocked[code])return;
  case'frem':delete MPS.friends[code];mpStore();mpRefresh();break;
  case'join':{if(MP.host){mpSend(code,{t:'goto',h:MP.host});break}
   const ok=MPS.friends[code]||(d.via&&MP.members[d.via]);if(!ok){mpSend(code,{t:'no',why:'You can only join friends.'});break}
-  if(Object.keys(MP.members).length>=MP_MAX-1){mpSend(code,{t:'no',why:'That world is full (6 players).'});break}
+  if(Object.keys(MP.members).length>=MP_MAX-1){mpSend(code,{t:'no',why:'That world is full (8 players).'});break}
   if(MP.members[code]){mpSend(code,{t:'wel',x:P.x,y:P.y});break}
   MP.members[code]={n:mpClean(d.n,14)};mpSend(code,{t:'wel',x:P.x,y:P.y});mpSys(MP.members[code].n+' joined your world!');notify('👥',MP.members[code].n+' joined your world','#7dff8a');mpBroadcastRoster();mpRefresh();break}
  case'goto':if(d.h&&d.h!==MPS.code){MP.pend[d.h]="Couldn't reach that world.";mpSend(d.h,{t:'join',n:mpName(),via:code})}break;

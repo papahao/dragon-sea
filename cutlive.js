@@ -39,7 +39,7 @@ function lcStep(c,dt){const keep=cine,zk=cam.zk,sl=slowT,pz=P.z,fd=fade;cine=c;c
   if(LIVE_KIT[kind]){const k0=Object.assign({},K),j0={on:joy.on,dx:joy.dx,dy:joy.dy},ml=mouse.l,ta=tb.atk;const r=_sk.apply(this,arguments);Object.assign(K,k0);Object.assign(joy,j0);mouse.l=ml;tb.atk=ta;return r}
   return _sk.apply(this,arguments)}}
 /* live effects drawn in the world */
-function drawLive(){for(const c of LCS){if(c.dead)continue;const col=c.look[2],dom=LIVE_DOM[c.kind],f=Math.min(1,c.t/Math.max(.1,c.dur)),x=P.x,y=P.y-20;g.save();g.globalCompositeOperation='lighter';
+function drawLive(){for(const c of LCS){if(c.dead)continue;const col=c.look[2],dom=LIVE_DOM[c.kind],f=Math.min(1,c.t/Math.max(.1,c.dur)),x=c.gc?c.gx:P.x,y=(c.gc?c.gy:P.y)-20;if(c.gc&&!isFinite(x+y))continue;g.save();g.globalCompositeOperation='lighter';
   if(dom){const r=80+Math.min(1,f*2.5)*460,a=.22*Math.min(1,(1-f)*4);const gr=g.createRadialGradient(x,y,r*.2,x,y,r);gr.addColorStop(0,`rgba(40,10,80,${a*.6})`);gr.addColorStop(.85,hexA(col,a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();
    g.strokeStyle=hexA('#ffffff',.5*a/.22);g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke();for(let i=0;i<26;i++){const aa=i/26*6.283+T*.6,rr=r*(.92+.06*Math.sin(T*3+i));lcC(x+Math.cos(aa)*rr,y+Math.sin(aa)*rr,2.5+1.5*Math.sin(T*5+i),hexA(i%3?'#ffffff':col,.8))}}
   else{const big=c.look[3],gp=.45;
