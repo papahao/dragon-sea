@@ -55,3 +55,7 @@ function echoPortal(x,y,s){g.save();g.translate(x,y);g.globalCompositeOperation=
 /* enemies that bosses summon in the Echo Rift also match your level */
 {const _uf=upFx;upFx=function(dt){_uf.apply(this,arguments);if(!RAID||RAID.d.k!=='echo')return;const lv=Math.max(1,save.lv);for(const m of RAID.list)m.echoLv=1;
   for(const m of mobs){if(m.dead||m.echoLv||m.sea)continue;if(Math.abs(m.x-EC.x)>900||Math.abs(m.y-EC.y)>700)continue;m.echoLv=1;const f=m.max>0?m.hp/m.max:1;m.lv=lv;m.max=Math.max(1,Math.round(ehp(lv)*(m.elite?1.4:.6)));m.hp=Math.max(1,Math.round(m.max*f));m.dmg=Math.round(edmg(lv)*.8);if(m.e)m.e=Object.assign({},m.e,{drop:null})}}}
+/* flying or transformed in the Echo Rift and the Endless Castle: you can move */
+{const _wk=walk;walk=function(x,y,isP){if(isP&&(P.fly||(P.form&&P.form.fly))){for(const I of [ECHO_I,typeof CSL!=='undefined'?CSL:null]){if(!I)continue;const s=I.S[0];if(D(x,y,s[0],s[1])<Math.max(s[2],s[3])+260){if(arena&&D(x,y,arena.x,arena.y)>arena.r)return false;return true}}}return _wk.apply(this,arguments)}}
+/* the Echo Rift arena covers the whole platform */
+{const _uf2=upFx;upFx=function(dt){_uf2.apply(this,arguments);if(RAID&&RAID.d.k==='echo'&&arena&&D(arena.x,arena.y,EC.x,EC.y)<50&&arena.r<560)arena.r=560}}

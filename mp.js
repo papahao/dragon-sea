@@ -202,5 +202,5 @@ Object.assign(CMD,{
  mpDuelYes:c=>{if(MP.duel)return;if(!MP.remote[c]){mpSys('That player is gone.');return}mpSendTo(c,{t:'da'});mpDuelStart(c)},
  mpDuelNo:c=>mpSendTo(c,{t:'dn'}),
  mpChatOn:v=>{MPS.chatOff=v==='0'?1:0;mpStore();if(MPS.chatOff){mpl.innerHTML='';mpCloseChat()}showSocial()}});
-addEventListener('beforeunload',()=>{try{if(MP.host)mpSend(MP.host,{t:'leave'});for(const c in MP.members)mpSend(c,{t:'bye'});MP.peer&&MP.peer.destroy()}catch(e){}});
+addEventListener('beforeunload',()=>{try{if(MP.host)mpSend(MP.host,{t:'leave'});for(const c in MP.members)mpSend(c,{t:'bye',soft:1});MP.peer&&MP.peer.destroy()}catch(e){}});
 if(typeof menu!=='undefined'&&menu==='title')showTitle();
