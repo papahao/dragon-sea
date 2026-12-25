@@ -39,10 +39,12 @@ CMD.coJoin=(id)=>{const inv=COINV[id||Object.keys(COINV).pop()];if(!inv||Date.no
 function coDamage(h,frac){if(!RAID)return;for(const[rid,d0]of h){const m0=RAID.list.find(x=>x.rid===rid&&!x.dead);const d=frac&&m0?Math.min(1,+d0)*m0.max:+d0;if(!(d>0))continue;const m=RAID.list.find(x=>x.rid===rid&&!x.dead);if(!m)continue;m.aggro=1;if(d>=m.hp-Math.max(1,m.max*.004))dealDmg(m,m.hp*4+50,0,0,{},{id:'combat',co:1,remote:1});else m.hp-=d}}
 {const _r=mpRecv;mpRecv=function(code,d){const r=_r.apply(this,arguments);try{if(!d||d.t!=='pb'||!d.m)return r;const m=d.m,fr=String(d.fr||code).slice(0,12);if(fr===MPS.code)return r;
    if(m.t==='rinv'&&RDEF[m.k]&&!RAID){const id=String(m.id).slice(0,40);COINV[id]={id,k:m.k,fr,nm:mpClean(m.n,14),t:Date.now(),echo:m.echo};const nm=esc(COINV[id].nm),rn=esc(RDEF[m.k].name);
-    mpToast(`⚔️ <b>${nm}</b> ${L('started','開始了')} <b>${rn}</b>!<div class="acts coinv"><button class="btn" data-c="coJoin" data-v="${esc(id)}">${L('Join raid','加入突襲')}</button></div>`);try{SFX.quest()}catch(e){}}
+    mpToast(`⚔️ <b>${nm}</b> ${L('started','開始了')} <b>${rn}</b>!<div class="acts coinv"><button class="btn" data-c="coJoin" data-v="${esc(id)}">${L('Join raid','加入突襲')}</button><button class="btn alt" data-c="coDecline" data-v="${esc(id)}">${L('Decline','拒絕')}</button></div>`,20000,'rinv');try{SFX.quest()}catch(e){}}
    else if(RAID&&RAID.co&&m.id===RAID.co.id){
     if(m.t==='racc'){RAID.co.n++;coRescale();text(P.x,P.y-70,'+ '+mpClean(m.n,14),'#7dffc8',16);if(RAID.co.lead===MPS.code)mpParty({t:'rsync',id:RAID.co.id,st:RAID.stage,n:RAID.co.n,hp:RAID.list.map(x=>[x.rid,x.dead?0:+(x.hp/x.max).toFixed(4)])})}
     else if(m.t==='rdmg'&&Array.isArray(m.h))coDamage(m.h.slice(0,40),!!m.f);
     else if(m.t==='rsync'){const n=Math.max(1,Math.min(8,m.n|0));if(n!==RAID.co.n){RAID.co.n=n;coRescale()}const st=m.st|0;if(st>RAID.stage)RAID.coWant=st;
      if(st===RAID.stage&&Array.isArray(m.hp))for(const[rid,f]of m.hp.slice(0,40)){const x=RAID.list.find(q=>q.rid===rid&&!q.dead);if(!x)continue;const want=Math.round(+f*x.max);if(+f===0)dealDmg(x,x.hp+5,0,0,{},{id:'combat',co:1,remote:1});else if(want<x.hp)x.hp=Math.max(1,want)}}}}catch(e){console.warn(e)}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-c="coJoin"]');if(b){e.stopPropagation();e.preventDefault();CMD.coJoin(b.dataset.v)}},true);
+
+CMD.coDecline=id=>{delete COINV[id]};

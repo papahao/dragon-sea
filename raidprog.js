@@ -17,7 +17,7 @@ function nextMods(k){save.rmods=save.rmods||{};if(!save.rmods[k])save.rmods[k]=r
 const rMult=t=>Math.min(3,1+.15*(t-1));
 let RPEND=null;
 {const _rs=raidStart;raidStart=function(force,k='sky'){if(RAID)return;const tier=rTier(k),mods=nextMods(k);RPEND={tier,mods};_rs(force,k);RPEND=null;
- if(RAID&&RAID.d.k===k){RAID.tier=tier;RAID.mods=mods;RAID.rt=0;save.rmods[k]=null;store();after(.1,()=>banner(`${RAID.d.name} · Tier ${tier}`,mods.map(m=>RMODS[m][0]).join('  ·  ')))}}}
+ if(RAID&&RAID.d.k===k){RAID.tier=tier;RAID.mods=mods;RAID.rt=0;save.rmods[k]=null;store();after(.1,()=>{if(RAID)banner(`${RAID.d.name} · Tier ${tier}`,mods.map(m=>RMODS[m][0]).join('  ·  '))})}}}
 const raidCtx=()=>RAID&&RAID.tier?RAID:RPEND;
 {const _mk=mk;mk=function(t,x,y,isl,elite){const m=_mk(t,x,y,isl,elite),c=raidCtx();if(!c||!m.e||!m.e.raid)return m;const f=rMult(c.tier),md=c.mods||[];
  m.hp=Math.round(m.hp*f);m.dmg=Math.round(m.dmg*f*(md.includes('blood')?1.25:1));if(md.includes('haste'))m.spd=(m.spd||m.e.spd)*1.25;

@@ -20,3 +20,13 @@ function agGiveFruit(id){if(save.own.includes(id)||save.stored.includes(id)||sav
   save.kawk=1;save.kmode='cosmic';save.kfruit=1;save.kawkN=4;save.pawk=1;save.pawkN=4;
   banner('🌟 '+L('Admin '+by+' gave you awakened fruits!','管理員 '+by+' 給了你覺醒果實！'),L('Dragon, Kitsune and Phoenix — check your bag (I)','龍、九尾狐和鳳凰 —— 打開背包看看（I）'));burst(P.x,P.y,'#ffe9a8',36,1);SFX.quest();store();return}
  return _ag.apply(this,arguments)}}
+/* v116: put stat points back to the normal amount for your level (3 per level) */
+function stNormal(){const want=3*(Math.max(1,save.lv)-1);let tot=save.pts;for(const k in save.st)tot+=save.st[k];let ex=tot-want;
+ if(ex<=0){save.pts+=-ex;return 0}const a=Math.min(save.pts,ex);save.pts-=a;ex-=a;
+ while(ex>0){let big=null;for(const k in save.st)if(save.st[k]>0&&(!big||save.st[k]>save.st[big]))big=k;if(!big)break;const t=Math.min(ex,Math.max(1,Math.ceil(save.st[big]-(save.st[big]*.9))));save.st[big]-=t;ex-=t}
+ P.hp=Math.min(P.hp,maxHp());store();return tot-want}
+CMD.admStNorm=()=>{const n=stNormal();notify('📊',n>0?L(`Stats back to normal for Lv ${save.lv} (${n} extra points removed)`,`屬性已恢復到 Lv ${save.lv} 的正常數量（移除了 ${n} 點）`):L(`Stats are normal for Lv ${save.lv}`,`屬性已是 Lv ${save.lv} 的正常數量`),'#9fe0ff');if(menu==='admin')showAdmin()};
+CMD.admPStNorm=()=>{const c=val('admPl');if(!c)return;mpSendTo(c,{t:'ag',k:'stn',by:myNick()});admPmsg('✅ Put '+admPN(c)+'\u2019s stats back to normal')};
+{const _ag=agApply;agApply=function(m){if(m&&m.k==='stn'){const by=(typeof mpClean==='function'?mpClean(m.by,20):String(m.by||'').slice(0,20))||'Admin';stNormal();banner('📊 '+L('Admin '+by+' reset your stats to normal','管理員 '+by+' 把你的屬性恢復到正常'),L(`3 points per level · Lv ${save.lv}`,`每級 3 點 · Lv ${save.lv}`));return}return _ag.apply(this,arguments)}}
+{const _sa=showAdmin;showAdmin=function(){_sa.apply(this,arguments);try{if(ADM.tester)return;const b=pn.querySelector('[data-c="admPts"]');if(b&&!pn.querySelector('[data-c="admStNorm"]'))b.insertAdjacentHTML('afterend','<button class="btn alt" data-c="admStNorm">📊 Normal stats</button>');
+ const m=document.getElementById('admPmsg');if(m&&!pn.querySelector('[data-c="admPStNorm"]'))m.insertAdjacentHTML('beforebegin','<div class="row"><div><b>Normal stats</b><small>Put their stat points back to the normal amount for their level</small></div><button class="btn" data-c="admPStNorm">📊 Normal stats</button></div>')}catch(e){console.warn(e)}}}

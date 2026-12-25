@@ -57,7 +57,7 @@ function mpStart(){if(MP.on)return;MP.on=1;document.body.classList.add('mp');MP.
  const q=new URLSearchParams(location.search),o={debug:0};if(q.get('pjhost')){o.host=q.get('pjhost');o.port=+q.get('pjport')||9000;o.path='/';o.secure=false}
  let p;try{p=new Peer(PID(MPS.code),o)}catch(e){MP.status='offline';MP.err="Couldn't go online.";return}MP.peer=p;
  p.on('open',()=>{MP.status='online';MP.err='';mpSys('You are online. Friend code: '+MPS.code);mpPingFriends();mpRefresh()});
- p.on('connection',c=>{const code=c.peer.replace(/^dsea5-/,'');if(MPS.blocked[code]){c.on('open',()=>c.close());return}mpWire(c,code)});
+ p.on('connection',c=>{const code=c.peer.replace(/^dsea5-/,'');if(MPS.blocked[code]){try{if(typeof frBlockedTry==='function')frBlockedTry(code)}catch(e){}c.on('open',()=>c.close());return}mpWire(c,code)});
  p.on('disconnected',()=>{if(!MP.on)return;MP.status='connecting';setTimeout(()=>{try{if(MP.on&&MP.peer&&MP.peer.disconnected)MP.peer.reconnect()}catch(e){}},3000)});
  p.on('error',e=>{const ty=e&&e.type;if(ty==='peer-unavailable'){const m=/dsea5-(\w+)/.exec(e.message||'');if(m){const c=m[1];delete MP.conns[c];if(MP.pend[c]){mpSys(MP.pend[c]);delete MP.pend[c]}mpRefresh()}return}
   if(ty==='unavailable-id'){MP.status='offline';MP.err='Dragon Sea is already online in another tab or window. Close it and try again.';mpSys(MP.err);mpRefresh();return}

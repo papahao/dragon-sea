@@ -31,10 +31,10 @@ let CR=null;
 CMD.csGo=()=>{if(CR||P.dead||save.lv<CSL_LV)return;CMD.close();CR={round:0,pots:3,home:{x:P.x,y:P.y},m:null,wait:2,coins:0,scales:0};P.sail=0;P.fly=null;(save.vx&&(save.vx['i'+CSL.id]=1),tpTo(CSC.x,CSC.y+300));banner('🏯 The Endless Castle','8 demons wait inside · 3 potions this run');doCallout('THE ENDLESS CASTLE','#ff6a8a');tone(110,2.5,'sine',.06,-20)};
 function csSpawn(){const r=CR.round,key=CS_BOSS[r],lv=Math.max(save.lv,55)+r*2;let base=key;if(!EN[key])base='seraphon';
  const m=mk(base,CSC.x,CSC.y-120,CSL.id,0);const hp=Math.round(ehp(lv)*(16+r*4));Object.assign(m,{boss:1,lv,hp,max:hp,hx:CSC.x,hy:CSC.y,ar:620,temp:1,csb:1});
- if(CS_NAMES[key]){m.n=CS_NAMES[key];m.cdem=key;m.ai={t:2,k:0};m.r=46;m.t='cdem_'+key;m.e=Object.assign({},m.e||{},{n:m.n,title:key==='lantern'?'Keeper of a Thousand Lights':'Demon of the Upper Floor',drop:null})}
- mobs.push(m);CR.m=m;startArena(m);banner(`🚪 Room ${r+1} / 8`,m.n);doCallout(m.n.toUpperCase(),'#ff6a8a');flash=.4;shake=10;SND4.roar()}
+ if(CS_NAMES[key]){m.n=CS_NAMES[key];m.cdem=key;m.ai={t:2,k:0};m.r=46;m.t='cdem_'+key;m.e=Object.assign({},m.e||{},{n:m.n,title:key==='lantern'?'Keeper of a Thousand Lights':(typeof CS_TITLES!=='undefined'&&CS_TITLES[key])||'Demon of the Upper Floor',drop:null})}
+ mobs.push(m);CR.m=m;startArena(m);banner(`🚪 Room ${r+1} / ${CR.r9?9:8}`,m.n);doCallout(m.n.toUpperCase(),'#ff6a8a');flash=.4;shake=10;SND4.roar()}
 function csEnd(win){const c=CR;if(!c)return;CR=null;if(c.m&&!c.m.dead)c.m.dead=1;if(arena)endArena();const rooms=c.round;
- save.csBest=Math.max(save.csBest||0,rooms);let txt=`${rooms} / 8 rooms · +${c.coins.toLocaleString()} coins · +${c.scales} Dragon Scales`;
+ save.csBest=Math.max(save.csBest||0,rooms);let txt=`${rooms} / ${c.r9?9:8} rooms · +${c.coins.toLocaleString()} coins · +${c.scales} Dragon Scales`;
  if(win&&!save.csClear){save.csClear=1;if(!save.own.includes('spiritblade'))save.own.push('spiritblade');save.titles=save.titles||{};save.titles['Castle Breaker']=1;txt+=' · ⚔️ Spirit Blade!'}
  store();setTimeout(()=>{if(!P.dead)tpTo(c.home.x,c.home.y);banner(win?'🏯 CASTLE CLEARED!':'🏯 The castle throws you out',txt)},win?2500:1500)}
 function csRoomWon(){const r=CR.round,c=Math.round(4000*(r+1)*(1+save.lv/70)),s=r>=3?2:1;save.coins+=c;save.scales=(save.scales||0)+s;CR.coins+=c;CR.scales+=s;CR.round++;
@@ -44,7 +44,7 @@ function csRoomWon(){const r=CR.round,c=Math.round(4000*(r+1)*(1+save.lv/70)),s=
 {const _dr=drink;drink=function(){if(CR){if(CR.pots<=0){text(P.x,P.y-50,'No potions left this run!','#ff8a7a',14);return}const p=save.pot;const r=_dr.apply(this,arguments);if(save.pot<p){CR.pots--;text(P.x,P.y-60,CR.pots+' potions left this run','#ffd23a',12)}return r}return _dr.apply(this,arguments)}}
 {const _u=update;update=function(dt){_u(dt);try{if(!CR)return;if(P.dead){csEnd(0);return}if(D(P.x,P.y,CSC.x,CSC.y)>1600){csEnd(0);return}
  if(!CR.m&&CR.round<8){CR.wait-=dt;if(CR.wait<=0)csSpawn()}}catch(e){console.warn(e)}}}
-{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(!CR)return;const t=`🏯 Room ${Math.min(8,CR.round+(CR.m?1:0))} / 8 · 🧪 ${CR.pots} potions`;g.font='bold 13px system-ui';const w=g.measureText(t).width+22,x=W/2-w/2,y=touch?76:92;g.fillStyle='rgba(40,8,24,.8)';g.strokeStyle='#d24a5a';g.lineWidth=1.5;g.beginPath();g.roundRect(x,y,w,24,12);g.fill();g.stroke();g.fillStyle='#ffd0da';g.textAlign='center';g.fillText(t,W/2,y+16);g.textAlign='left'}catch(e){}}}
+{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(!CR)return;const NR=CR.r9?9:8,t=`🏯 Room ${Math.min(NR,CR.round+(CR.m?1:0))} / ${NR} · 🧪 ${CR.pots} potions`;g.font='bold 13px system-ui';const w=g.measureText(t).width+22,x=W/2-w/2,y=touch?76:92;g.fillStyle='rgba(40,8,24,.8)';g.strokeStyle='#d24a5a';g.lineWidth=1.5;g.beginPath();g.roundRect(x,y,w,24,12);g.fill();g.stroke();g.fillStyle='#ffd0da';g.textAlign='center';g.fillText(t,W/2,y+16);g.textAlign='left'}catch(e){}}}
 
 /* ================= two new castle demons ================= */
 {const _um=upMob;upMob=function(m,dt){if(!m.cdem)return _um.apply(this,arguments);if(m.dead)return;const ai=m.ai,a0=Math.atan2(P.y-m.y,P.x-m.x),d0=D(P.x,P.y,m.x,m.y),f=m.hp/m.max,ph=f<.5?2:1,dm=edmg(m.lv)*(1.5+.3*ph);m.face=a0;m.flash=Math.max(0,(m.flash||0)-dt);
