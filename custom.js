@@ -72,7 +72,7 @@ setInterval(()=>{try{if(typeof gameOn!=='undefined'&&gameOn&&save&&!save.look&&!
 {const _ss=showSettings;showSettings=function(){_ss.apply(this,arguments);try{const a=pn.querySelector('.acts');const h=`<div class="row"><div><b>${L('Character','角色')}</b><small>${L('Change how your pirate looks','更改你海盜的樣子')}</small></div><button class="btn" data-c="custOpen">🎨 ${L('Customize','自訂角色')}</button></div>`;if(a)a.insertAdjacentHTML('beforebegin',h);else pn.insertAdjacentHTML('beforeend',h)}catch(e){}}}
 /* ---------- chest opening animation ---------- */
 const CHA=[];
-{const _oc=openChest;openChest=function(ch){if(ch.anim)return;ch.anim=1;const i=ch.I.id,col=i<5?'#ffd23a':i<7?'#c56bff':'#ff5a5a',myth=i>=7;CHA.push({ch,t:0,col,myth,done:0});try{SFX.dash()}catch(e){}
+{const _oc=openChest;openChest=function(ch){if(ch.anim)return;ch.anim=1;const i=ch.I.id,col=i<5?'#ffd23a':i<7?'#c56bff':'#ff5a5a',myth=i>=7;CHA.push({ch,t:0,col,myth,done:0});try{(SFX.chest||SFX.dash)()}catch(e){}
   after(1.05,()=>{_oc.call(this,ch);ch.anim=0;const n=i<5?14:20;for(let k=0;k<n;k++){const a=-Math.PI/2+R(-1.1,1.1),s=R(200,380);part(ch.x,ch.y-14,Math.cos(a)*s,Math.sin(a)*s,1,k%3?'#ffd23a':col,R(4,7))}ring(ch.x,ch.y,110,col,.5);ring(ch.x,ch.y,60,'#ffffff',.35);shake=Math.max(shake,6);flash=Math.max(flash,.15)})}}
 {const _up=upFx;upFx=function(dt){_up.apply(this,arguments);for(const a of CHA)a.t+=dt;for(let k=CHA.length-1;k>=0;k--)if(CHA[k].t>2.4)CHA.splice(k,1)}}
 function drawChestAnim(a){const ch=a.ch,t=a.t,x=ch.x+(t<.9?Math.sin(t*60)*Math.min(3,t*6):0),y=ch.y,open=Math.max(0,Math.min(1,(t-.9)/.25)),lid=open*1.9;
