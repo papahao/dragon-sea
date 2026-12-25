@@ -52,3 +52,6 @@ function echoPortal(x,y,s){g.save();g.translate(x,y);g.globalCompositeOperation=
 {const _dw=drawWorld;drawWorld=function(){_dw.apply(this,arguments);if(vis(ECHO_GATE.x,ECHO_GATE.y,120))echoPortal(ECHO_GATE.x+10,ECHO_GATE.y+6,1)}}
 {const _dm=drawMob;drawMob=function(m){if(m.echo&&!m.dead&&vis(m.x,m.y,200)){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(m.x,m.y-m.r*.4,m.r*.3,m.x,m.y-m.r*.4,m.r*2.4);gr.addColorStop(0,`rgba(90,60,255,${.35+.1*Math.sin(T*6)})`);gr.addColorStop(1,'rgba(40,200,255,0)');g.fillStyle=gr;g.beginPath();g.arc(m.x,m.y-m.r*.4,m.r*2.4,0,6.283);g.fill();g.restore();
    if(Math.random()<.4)part(m.x+R(-m.r,m.r),m.y+R(-m.r*1.5,0),R(-20,20),R(-60,-20),.7,pick(['#7af0ff','#9a8aff','#2a1a5a']),R(3,6))}return _dm.apply(this,arguments)}}
+/* enemies that bosses summon in the Echo Rift also match your level */
+{const _uf=upFx;upFx=function(dt){_uf.apply(this,arguments);if(!RAID||RAID.d.k!=='echo')return;const lv=Math.max(1,save.lv);for(const m of RAID.list)m.echoLv=1;
+  for(const m of mobs){if(m.dead||m.echoLv||m.sea)continue;if(Math.abs(m.x-EC.x)>900||Math.abs(m.y-EC.y)>700)continue;m.echoLv=1;const f=m.max>0?m.hp/m.max:1;m.lv=lv;m.max=Math.max(1,Math.round(ehp(lv)*(m.elite?1.4:.6)));m.hp=Math.max(1,Math.round(m.max*f));m.dmg=Math.round(edmg(lv)*.8);if(m.e)m.e=Object.assign({},m.e,{drop:null})}}}
