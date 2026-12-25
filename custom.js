@@ -91,7 +91,7 @@ let NSM=null;
  drawWx=function(dt){if(!fxOn())return;const r=region();const off=(r==='snow'||r==='desert'||r==='lava'||r==='storm'||r==='skull');const ww=off?{clear:1,rain:0,fog:0,storm:0}:wW;
   const want=Math.round(110*ww.rain+170*ww.storm);while(WP.length<want)WP.push({x:R(0,W+120),y:R(-H,-10),vy:R(650,850)});if(WP.length>want)WP.length=want;
   if(want){g.strokeStyle='#e4f0fa';g.globalAlpha=.7*Math.min(1,ww.rain+ww.storm);g.lineWidth=1.8;g.beginPath();for(const p of WP){p.x-=140*dt;p.y+=p.vy*dt;if(p.y>H+20||p.x<-30){p.x=R(0,W+120);p.y=R(-60,-10)}g.moveTo(p.x,p.y);g.lineTo(p.x-5,p.y+22)}g.stroke();g.globalAlpha=1}
-  if(ww.storm>.01){g.fillStyle=`rgba(20,30,50,${.2*ww.storm})`;g.fillRect(0,0,W,H);if(WXC==='storm'&&ww.storm>.6){wlT-=dt;if(wlT<=0){wlT=R(5,11);wlF=1;tone(60,1.2,'sawtooth',.05,-20,.25)}}}
+  if(ww.storm>.01){g.fillStyle=`rgba(20,30,50,${.2*ww.storm})`;g.fillRect(0,0,W,H);if(WXC==='storm'&&ww.storm>.6){wlT-=dt;if(wlT<=0){wlT=R(5,11);wlF=1;tone(60,1.2,'sawtooth',.02,-20,.25)}}}
   if(ww.rain>.01){g.fillStyle=`rgba(30,50,70,${.13*ww.rain})`;g.fillRect(0,0,W,H)}
   if(ww.fog>.01){const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.62);gr.addColorStop(0,'rgba(225,235,240,0)');gr.addColorStop(1,`rgba(225,235,240,${.75*ww.fog})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
   if(wlF>0){g.fillStyle=`rgba(255,255,255,${wlF*.45})`;g.fillRect(0,0,W,H);wlF-=dt*2.5}}}

@@ -55,8 +55,8 @@ const S2={
  eat:()=>{for(let i=0;i<3;i++)nz({type:'bandpass',f0:1800,q:2,d:.05,v:.2,at:i*.11});[440,554,659,880].forEach((f,i)=>os({type:'triangle',f0:f,d:.3,v:.08,at:.35+i*.06,wet:.5}))},
  pickup:()=>{bell(1320,0,.06,.25);bell(1760,.06,.05,.3)},
  chest:()=>{os({type:'sawtooth',f0:180,f1:120,a:.1,d:.5,v:.06,lp:900});for(let i=0;i<4;i++)nz({type:'bandpass',f0:700,q:6,d:.05,v:.1,at:.1+i*.12});[1047,1319,1568,2093].forEach((f,i)=>bell(f,.95+i*.06,.06,.5))},
- splash:()=>{nz({type:'lowpass',f0:2000,f1:400,d:.3,v:.25})},
- step:(grass)=>{nz({type:grass?'highpass':'bandpass',f0:grass?2500:900,q:grass?.5:1.2,d:.05,v:grass?.05:.07})}};
+ splash:()=>{nz({type:'lowpass',f0:2000,f1:400,d:.3,v:.1})},
+ step:(grass)=>{nz({type:grass?'highpass':'bandpass',f0:grass?2500:900,q:grass?.5:1.2,d:.05,v:grass?.03:.04})}};
 /* element of a fruit/weapon → its sound */
 const ELS={fire:'fire',flame:'fire',magma:'fire',lava:'fire',sun:'light',water:'water',ice:'ice',frost:'ice',snow:'ice',lightning:'zap',thunder:'zap',storm:'zap',wind:'wind',air:'wind',dark:'dark',shadow:'dark',void:'dark',light:'light',holy:'light',star:'space',space:'space',cosmic:'space',gravity:'space',earth:'earth',sand:'earth',rock:'earth',quake:'earth',poison:'magic',venom:'magic',nature:'magic',bubble:'water',bloom:'magic',echo:'space',dune:'earth',prism:'light',orbit:'space',chrono:'space',celestial:'light',abyss:'dark',wild:'earth',dragon:'fire',kitsune:'magic',phoenix:'fire',infinity:'space'};
 function sndFor(it){if(!it)return null;const el=String(it.el||'').toLowerCase();if(ELS[el])return ELS[el];const k=Object.keys(ELS).find(k=>it.name&&it.name.toLowerCase().includes(k));return k?ELS[k]:null}
@@ -87,11 +87,11 @@ function ambLoop(type,f,q){const c=AC,s=c.createBufferSource();s.buffer=SND.nb;s
 function ambStart(){if(SND.amb||!AC)return;try{SND.amb={sea:ambLoop('lowpass',500,.7),wind:ambLoop('bandpass',600,1.5),rain:ambLoop('highpass',2500,.4),birdT:3,crT:1}}catch(e){}}
 function ambSet(n,v,f){const A=SND.amb[n];if(!A)return;const t=AC.currentTime;A.g.gain.setTargetAtTime(Math.max(0,v),t,.8);if(f)A.fl.frequency.setTargetAtTime(f,t,.8)}
 function ambUpdate(dt){if(!SND.amb||!AC)return;const k=SND.ambVol*(typeof GVOL==='number'?GVOL:1),T2=T;const onLand=landAt(P.x,P.y),nearShore=!onLand||landAt(P.x,P.y)&&!landAt(P.x,P.y,.8);
- const swell=.5+.5*Math.sin(T2*.45)+.2*Math.sin(T2*1.3);ambSet('sea',k*(P.sail?.16:nearShore?.09:.035)*(.6+.4*swell),300+swell*500);
- ambSet('wind',k*(P.sail?.07:.02)*(.7+.3*Math.sin(T2*.3)),500+300*Math.sin(T2*.2));
- const wx=typeof WXC!=='undefined'?WXC:'clear',rr=(wx==='rain'?.05:wx==='storm'?.09:0)*k;ambSet('rain',rr,2600);
- const night=nightAmt();SND.amb.birdT-=dt;if(SND.amb.birdT<=0){SND.amb.birdT=R(3,8);if(onLand&&night<.35&&k>0){const b=Math.random();if(b<.6){const f=2600+Math.random()*1400;for(let i=0;i<3;i++)os({f0:f,f1:f*1.3,d:.06,v:.04*k,at:i*.09})}else{os({type:'triangle',f0:900,f1:1400,d:.18,v:.04*k});os({type:'triangle',f0:1400,f1:900,d:.22,v:.04*k,at:.2})}}}
- SND.amb.crT-=dt;if(SND.amb.crT<=0){SND.amb.crT=R(.8,2);if(onLand&&night>.5&&k>0){for(let i=0;i<4;i++)os({f0:4200,d:.025,v:.02*k,at:i*.05})}}}
+ const swell=.5+.5*Math.sin(T2*.45)+.2*Math.sin(T2*1.3);ambSet('sea',k*(P.sail?.06:nearShore?.035:.014)*(.6+.4*swell),300+swell*500);
+ ambSet('wind',k*(P.sail?.025:.008)*(.7+.3*Math.sin(T2*.3)),500+300*Math.sin(T2*.2));
+ const wx=typeof WXC!=='undefined'?WXC:'clear',rr=(wx==='rain'?.014:wx==='storm'?.024:0)*k;ambSet('rain',rr,2600);
+ const night=nightAmt();SND.amb.birdT-=dt;if(SND.amb.birdT<=0){SND.amb.birdT=R(3,8);if(onLand&&night<.35&&k>0){const b=Math.random();if(b<.6){const f=2600+Math.random()*1400;for(let i=0;i<3;i++)os({f0:f,f1:f*1.3,d:.06,v:.018*k,at:i*.09})}else{os({type:'triangle',f0:900,f1:1400,d:.18,v:.018*k});os({type:'triangle',f0:1400,f1:900,d:.22,v:.018*k,at:.2})}}}
+ SND.amb.crT-=dt;if(SND.amb.crT<=0){SND.amb.crT=R(.8,2);if(onLand&&night>.5&&k>0){for(let i=0;i<4;i++)os({f0:4200,d:.025,v:.009*k,at:i*.05})}}}
 /* settings: world sounds slider */
 {const _ss=showSettings;showSettings=function(){_ss.apply(this,arguments);try{const v=Math.round(SND.ambVol*100);const h=`<div class="row"><div><b>${L('World sounds','環境音效')}</b><small>${L('Waves, wind, rain, birds and crickets','海浪、風、雨、鳥和蟋蟀')}</small></div><input type="range" min="0" max="100" value="${v}" id="ambR" style="width:140px"></div>`;
   const a=pn.querySelector('.acts');if(a)a.insertAdjacentHTML('beforebegin',h);else pn.insertAdjacentHTML('beforeend',h);const r=document.getElementById('ambR');if(r)r.addEventListener('input',()=>{SND.ambVol=r.value/100;try{localStorage.setItem('dragonSea.amb',SND.ambVol)}catch(e){}})}catch(e){}}}
