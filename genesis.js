@@ -160,3 +160,28 @@ if(FLY.genesis){FLY.genesis.spd=3.1;FLY.genesis.desc=L('Fly very fast on rainbow
 if(typeof ZH==='function'&&ZH())Object.assign(ZHD,{'STARBORNE':'星行'});
 /* fix: flight speed boosts never worked unless you had been stunned once (P.stun started empty) */
 {const _u=update;update=function(dt){if(P.stun===undefined||P.stun===null)P.stun=0;if(P.root===undefined||P.root===null)P.root=0;return _u.apply(this,arguments)}}
+/* v124: different moves while flying with Starborne */
+const gnFlying=()=>!!(P.fly&&P.fly.id==='genesis');
+const GNFN=[[L('Sky Lance','天空長槍'),L('A rainbow beam fires down from the sky onto your aim, then sweeps forward.','彩虹光束從天空射向你瞄準的地方，然後向前掃過。')],[L('Comet Storm','彗星風暴'),L('Eight element comets fall from the sky onto the nearest enemies.','八顆元素彗星從天而降，砸向最近的敵人。')],[L('Falling Singularity','墜落奇點'),L('A black hole forms below you and meteors fall into it.','黑洞在你下方形成，流星墜入其中。')],[L('Supernova Dive','超新星俯衝'),L('Dive down like a falling star onto your aim and explode. Ends your flight.','像流星一樣俯衝到你瞄準的地方並爆炸。會結束飛行。')]];
+let GNGN=null;
+{const _u=update;update=function(dt){_u(dt);try{const it=ITEMS.genesis;if(!GNGN)GNGN=it.sk.map(s=>[s.n,s.desc]);const f=gnFlying();if(f!==it._fl){it._fl=f;it.sk.forEach((s,i)=>{const v=f?GNFN[i]:GNGN[i];s.n=v[0];s.desc=v[1]})}}catch(e){}}}
+function gnNovaBoom(x,y,r,dmg,src){circHit(x,y,r,dmg*.86,950,{stun:1.2,burn:3},src);addFx({k:'sbring',x,y,r,c:'#ffffff',c2:'#c0d0ff',dur:.9});addFx({k:'shock',x,y,r,dur:.8});
+ for(let k=0;k<6;k++)after(k*.1,()=>{ring(x,y,r*(.25+k*.15),GRB[k],.55);addFx({k:'sbring',x,y,r:r*(.25+k*.15),c:GRB[k],c2:'#ffffff',dur:.45})});
+ for(let k=0;k<8;k++){const b=k/8*6.283;after(.1+k*.05,()=>addFx({k:'gnpil',x:x+Math.cos(b)*r*.55,y:y+Math.sin(b)*r*.4,c:GRB[k%6],w:60,dur:1.2}))}
+ for(let k=0;k<50;k++)after(.3+Math.random()*1.4,()=>part(x+R(-r,r),y+R(-r*.7,r*.4)-200,R(-20,20),R(60,140),1.2,pick(GRB.concat(['#ffffff'])),R(2,5)));
+ gnSpark(x,y,100,900);if(typeof hfRocks==='function')hfRocks(x,y,30);shake=34;flash=.85;if(typeof HSTOP!=='undefined')HSTOP=Math.max(HSTOP,.12);try{SND3.boom();SND4.roar()}catch(e){}}
+{const _r=runAct2;runAct2=function(a,id,dmgBase,src,face){if(!a||!gnFlying()||!/^(gorb|gnlance|gnstorm|gngrav|gnnova)$/.test(a.k))return _r.apply(this,arguments);const dmg=(a.d||0)*dmgBase,fx=Math.cos(face),fy=Math.sin(face);
+ if(a.k==='gorb'){const k=P.gnk=((P.gnk===undefined?-1:P.gnk)+1)%4;for(const s of[-1,1])gnOrb(P.x+fx*20,P.y-30+fy*16,face+s*.12,950,dmg*.6,src,k,{life:.55,l0:.55});ring(P.x+fx*20,P.y-30+fy*16,26,GNE[k].c,.15);return true}
+ if(a.k==='gnlance'){doCallout(L('SKY LANCE','天空長槍'),'#ffffff');const c=aimPt(420);
+  for(let i=0;i<6;i++)after(.12+i*.08,()=>{const x=c.x+fx*i*34,y=c.y+fy*i*24;addFx({k:"gnbeam2",x:x-60,y:y-720,x2:x,y2:y,w:56,dur:.24});circHit(x,y,135,dmg/3.5,240,{burn:1},src);gnSpark(x,y,10,300);ring(x,y,70,GRB[i],.25)});
+  addFx({k:'gncharge',x:P.x,y:P.y-40,dur:.14});after(.6,()=>{shake=Math.max(shake,10)});return true}
+ if(a.k==='gnstorm'){doCallout(L('COMET STORM','彗星風暴'),'#9ff0c0');const c=aimPt(380);const tg=targets().filter(m=>!m.dead&&D(m.x,m.y,c.x,c.y)<520).sort((a,b)=>D(a.x,a.y,c.x,c.y)-D(b.x,b.y,c.x,c.y));
+  for(let i=0;i<8;i++){const m=tg.length?tg[i%tg.length]:null,k=i%4;after(.1+i*.11,()=>{const x=m&&!m.dead?m.x:c.x+R(-120,120),y=m&&!m.dead?m.y:c.y+R(-80,80),dx=R(-200,200);addFx({k:'gnshoot',x,y,dx,dur:.35});
+   after(.3,()=>{circHit(x,y,95,dmg/12,200,GNE[k].eff,src);gnBoom(x,y,k,dmg/8,src);shake=Math.max(shake,5)})})}
+  after(1.4,()=>{circHit(c.x,c.y,280,dmg*.22,520,{burn:2,slow:1.5},src);for(let k=0;k<4;k++)after(k*.07,()=>ring(c.x,c.y,90+k*55,GNE[k].c,.45));gnSpark(c.x,c.y,40,520);shake=Math.max(shake,14)});return true}
+ if(a.k==='gngrav'){doCallout(L('FALLING SINGULARITY','墜落奇點'),'#c08aff');const _ap=aimPt;const x=P.x,y=P.y+10;aimPt=()=>({x,y});try{const fl=P.fly;P.fly=null;try{_r.call(this,a,id,dmgBase,src,face)}finally{P.fly=fl}}finally{aimPt=_ap}return true}
+ if(a.k==='gnnova'){const c=aimPt(440),r=a.r||640,sx=P.x,sy=P.y;doCallout(L('SUPERNOVA DIVE','超新星俯衝'),'#ffffff');try{landFly()}catch(e){P.fly=null}GSKY.t=2.6;P.di=Math.max(P.di||0,1.3);
+  addFx({k:'gnconv',x:sx,y:sy-30,dur:.6});addFx({k:'hfstar',sx,sy,x:c.x,y:c.y,r:r*.5,dur:1});for(let i=0;i<10;i++)after(i*.06,()=>part(sx+(c.x-sx)*i/10,sy+(c.y-sy)*i/10-120,0,0,.6,pick(GRB),R(5,9)));
+  P.leap={sx,sy,tx:c.x,ty:c.y,t:0,dur:.9,a:{r:140,kb:300,eff:{}},dmg:dmg*.05,col:'#ffffff',src,el:'light'};after(.9,()=>gnNovaBoom(c.x,c.y,r,dmg,src));return true}
+ return _r.apply(this,arguments)}}
+if(typeof ZH==='function'&&ZH())Object.assign(ZHD,{'SKY LANCE':'天空長槍','COMET STORM':'彗星風暴','FALLING SINGULARITY':'墜落奇點','SUPERNOVA DIVE':'超新星俯衝'});
