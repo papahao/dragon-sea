@@ -1,0 +1,89 @@
+/* Dragon Sea — v120: 🌌 Genesis Fruit (Godly) — a reward from The Collector for owning every sword, gun and fighting style */
+ITEMS.genesis={type:'fruit',name:'Genesis Fruit',rar:'godly',col:'#ffffff',el:'light',b:36,cd:.3,moves:4,
+ desc:'⚜️ GODLY · The fruit of creation. It commands stars, gravity and every element at once. Only The Collector can give it, to someone who owns every sword, gun and fighting style. +20% damage to everything.',
+ m1:{k:'gorb',d:1.2},m1d:'Prism Orbs: each orb is a different element in turn: 🔥 fire burns, ❄️ ice slows, ⚡ lightning jumps to another enemy, 🌪️ wind knocks back.',
+ sk:[{n:'Prism Lance',cd:6,m:0,desc:'Fire a giant beam of rainbow light that pierces everything in a line.',a:[{k:'gnlance',d:4.6}]},
+  {n:'Elemental Storm',cd:9,m:10,desc:'Fire, ice, lightning and wind orbs circle you, then fly into the nearest enemies.',a:[{k:'gnstorm',d:6.5}]},
+  {n:'Gravity Collapse',cd:13,m:25,desc:'Open a black hole that pulls enemies together, then explodes.',a:[{k:'gngrav',r:270,d:8.5}]},
+  {n:'Genesis Nova',cd:40,m:40,desc:'ULTIMATE · A new star is born above the battlefield, then explodes in a giant blast of light.',a:[{k:'gnnova',r:640,d:22}]}]};
+if(typeof FP!=='undefined')FP.genesis=[['Creation','+20% damage to everything'],['Four Elements','Your M1 cycles fire, ice, lightning and wind']];
+if(typeof FLY!=='undefined')FLY.genesis={n:'Starborne',m:20,dur:40,cd:7,spd:2.1,desc:'Fly on a trail of stars for 40 seconds.'};
+if(typeof ELC!=='undefined')ELC.genesis='#ffffff';
+const GNE=[{k:'fire',c:'#ff6a2a',c2:'#ffd08a',eff:{burn:3}},{k:'ice',c:'#8fe0ff',c2:'#e8fbff',eff:{slow:2.5,chill:2}},{k:'bolt',c:'#ffe14a',c2:'#fffbd0',eff:{stun:.25}},{k:'wind',c:'#9ff0c0',c2:'#eafff2',eff:{push:1}}];
+const GNOR=[];
+VIS3.gorb=(p,a)=>{const E=GNE[p.gne||0];g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(p.x,p.y,1,p.x,p.y,24);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.35,E.c);gr.addColorStop(1,hexA(E.c,0));g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,24,0,6.28);g.fill();
+ if(E.k==='wind'){g.strokeStyle=hexA(E.c2,.8);g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.arc(p.x,p.y,10+i*5,T*12+i*2,T*12+i*2+2.4);g.stroke()}}
+ if(E.k==='bolt'){g.strokeStyle='#fffbd0';g.lineWidth=2;g.beginPath();let x=p.x-14,y=p.y;g.moveTo(x,y);for(let i=0;i<4;i++){x+=7;y+=R(-8,8);g.lineTo(x,y)}g.stroke()}g.restore()};
+FX2.gnswirl=(o,p,a)=>{g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(180,255,210,${a*.7})`;g.lineWidth=3;for(let i=0;i<3;i++){g.beginPath();g.arc(o.x,o.y,(20+i*14)*(1+p),T*10+i*2,T*10+i*2+3.2);g.stroke()}g.restore()};
+FX2.gnbolt=(o,p,a)=>{g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,240,120,${a})`;g.lineWidth=3;g.beginPath();let x=o.x,y=o.y;g.moveTo(x,y);const n=7;for(let i=1;i<=n;i++){const u=i/n;g.lineTo(o.x+(o.x2-o.x)*u+(i<n?R(-12,12):0),o.y+(o.y2-o.y)*u+(i<n?R(-12,12):0))}g.stroke();g.restore()};
+FX2.gnbeam=(o,p,a)=>{g.save();g.globalCompositeOperation='lighter';const w=o.w*(p<.15?p/.15:1)*a;const cols=['#ff5a5a','#ffb03a','#ffe14a','#7dff8a','#5ad8ff','#a87aff'];g.lineCap='round';
+ cols.forEach((c,i)=>{g.strokeStyle=hexA(c,.55*a);g.lineWidth=w*(1-i*.12);g.beginPath();g.moveTo(o.x,o.y+(i-2.5)*w*.08);g.lineTo(o.x2,o.y2+(i-2.5)*w*.08);g.stroke()});g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=w*.3;g.beginPath();g.moveTo(o.x,o.y);g.lineTo(o.x2,o.y2);g.stroke();g.restore()};
+FX2.gnhole=(o,p,a)=>{const r=o.r*(p<.15?p/.15:p>.8?1+(p-.8)*2:1);g.save();for(let i=0;i<14;i++){const b=i/14*6.283+T*4,rr=r*(.5+.5*((T*2+i*.37)%1));g.strokeStyle=`rgba(180,140,255,${.5*a})`;g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,rr,b,b+.7);g.stroke()}
+ const gr=g.createRadialGradient(o.x,o.y,2,o.x,o.y,r*.5);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(.7,'rgba(20,0,40,.8)');gr.addColorStop(1,'rgba(160,110,255,0)');g.fillStyle=gr;g.beginPath();g.arc(o.x,o.y,r*.5,0,6.28);g.fill();g.strokeStyle=`rgba(255,220,255,${a})`;g.lineWidth=3;g.beginPath();g.ellipse(o.x,o.y,r*.34,r*.12,T,0,6.28);g.stroke();g.restore()};
+FX2.gnstar=(o,p,a)=>{const k=Math.min(1,p/.6),r=20+k*120,x=o.x,y=o.y-260;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x,y,2,x,y,r*2.2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,240,200,.9)');gr.addColorStop(.6,'rgba(160,180,255,.4)');gr.addColorStop(1,'rgba(120,80,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*2.2,0,6.28);g.fill();
+ for(let i=0;i<16;i++){const b=i/16*6.283+T*.8;g.strokeStyle=`rgba(255,255,255,${.5*a})`;g.lineWidth=2;g.beginPath();g.moveTo(x+Math.cos(b)*r,y+Math.sin(b)*r);g.lineTo(x+Math.cos(b)*r*(2+Math.sin(T*6+i)*.4),y+Math.sin(b)*r*(2+Math.sin(T*6+i)*.4));g.stroke()}g.restore()};
+function gnSpark(x,y,n,sp,cols){for(let i=0;i<n;i++){const b=R(0,6.28),s=R(sp*.3,sp);part(x,y,Math.cos(b)*s,Math.sin(b)*s*.7,R(.3,.8),pick(cols||['#ff6a6a','#ffd23a','#7dff8a','#5ad8ff','#c08aff','#ffffff']),R(3,8))}}
+const GSKY={t:0};
+function gnOrb(x,y,a,spd,dmg,src,k,o){const p=Object.assign({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,a,r:16,dmg,kb:k===3?620:160,hit:new Set(),life:.7,l0:.7,eff:GNE[k].eff,vis:'gorb',col:GNE[k].c,own:1,src,el:'light',gne:k},o||{});proj.push(p);GNOR.push(p);return p}
+{const _r=runAct2;runAct2=function(a,id,dmgBase,src,face){if(!a||!/^(gorb|gnlance|gnstorm|gngrav|gnnova)$/.test(a.k))return _r.apply(this,arguments);const dmg=(a.d||0)*dmgBase,fx=Math.cos(face),fy=Math.sin(face);
+ if(a.k==='gorb'){const k=P.gnk=((P.gnk===undefined?-1:P.gnk)+1)%4;gnOrb(P.x+fx*20,P.y-8+fy*16,face,950,dmg,src,k);ring(P.x+fx*24,P.y+fy*18,26,GNE[k].c,.15);return true}
+ if(a.k==='gnlance'){const x1=P.x+fx*680,y1=P.y+fy*680*.72;doCallout(L('PRISM LANCE','稜光長槍'),'#ffffff');addFx({k:'gnbeam',x:P.x+fx*20,y:P.y-10,x2:x1,y2:y1-10,w:46,dur:.55});
+  for(let i=0;i<3;i++)after(i*.12,()=>sbHitLine(P.x,P.y,x1,y1,46,dmg/3,src,{burn:1}));for(let i=0;i<10;i++){const u=i/10;gnSpark(P.x+(x1-P.x)*u,P.y+(y1-P.y)*u,4,220)}shake=Math.max(shake,10);flash=Math.max(flash,.2);return true}
+ if(a.k==='gnstorm'){doCallout(L('ELEMENTAL STORM','元素風暴'),'#9ff0c0');const orbs=[];for(let i=0;i<8;i++)orbs.push({k:i%4,b:i/8*6.283});P.gnSt={t:0,orbs};
+  after(1.05,()=>{const tg=targets().filter(m=>!m.dead&&D(m.x,m.y,P.x,P.y)<520).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y));P.gnSt=null;
+   orbs.forEach((o,i)=>{const x=P.x+Math.cos(o.b+T*6)*70,y=P.y-8+Math.sin(o.b+T*6)*50,m=tg.length?tg[i%tg.length]:null,an=m?Math.atan2(m.y-y,m.x-x):face+(i-3.5)*.2;gnOrb(x,y,an,820,dmg/8,src,o.k,{r:20,life:.9,l0:.9,home:m})});shake=Math.max(shake,8)});return true}
+ if(a.k==='gngrav'){const c=aimPt(380),x=c.x,y=c.y,r=a.r||270;doCallout(L('GRAVITY COLLAPSE','重力崩塌'),'#c08aff');addFx({k:'gnhole',x,y,r,dur:1.5});
+  for(let i=0;i<12;i++)after(i*.1,()=>{for(const m of targets()){if(m.dead||m.pvp||m.boss&&m.max>1e8)continue;const d=D(m.x,m.y,x,y);if(d<r*1.6&&d>20){const s=Math.min(d-18,60);m.x+=(x-m.x)/d*s*(m.boss?.3:1);m.y+=(y-m.y)/d*s*(m.boss?.3:1)}}if(i%3===0)circHit(x,y,r,dmg*.04,0,{slow:1},src)});
+  after(1.25,()=>{circHit(x,y,r,dmg*.84,700,{stun:.8},src);addFx({k:'shock',x,y,r,dur:.6});for(let k=0;k<4;k++)after(k*.06,()=>ring(x,y,r*(.4+k*.2),['#c08aff','#ffffff','#5ad8ff','#ff8aff'][k],.4));gnSpark(x,y,50,560);shake=Math.max(shake,18);flash=Math.max(flash,.35);try{SND3.boom()}catch(e){}});return true}
+ if(a.k==='gnnova'){const x=P.x,y=P.y,r=a.r||640;doCallout(L('GENESIS NOVA','創世新星'),'#ffffff');GSKY.t=3;addFx({k:'gnstar',x,y,dur:1.7});P.di=Math.max(P.di||0,1.6);
+  for(let i=0;i<10;i++)after(.2+i*.12,()=>{const b=R(0,6.28),d=R(80,r*.8),sx=x+Math.cos(b)*d,sy=y+Math.sin(b)*d*.7;addFx({k:'sunball',x:sx,y:sy,dur:.35});after(.35,()=>{circHit(sx,sy,90,dmg*.012,150,{},src);gnSpark(sx,sy,10,240)})});
+  after(1.7,()=>{circHit(x,y,r,dmg*.88,950,{stun:1.2,burn:3},src);addFx({k:'sbring',x,y,r,c:'#ffffff',c2:'#c0d0ff',dur:.9});addFx({k:'shock',x,y,r,dur:.8});if(FX2.sunpil)addFx({k:'sunpil',x,y,w:260,dur:1});
+   for(let k=0;k<6;k++)after(k*.07,()=>ring(x,y,r*(.2+k*.16),['#ff6a6a','#ffd23a','#7dff8a','#5ad8ff','#c08aff','#ffffff'][k],.5));gnSpark(x,y,90,820);shake=32;flash=.8;if(typeof HSTOP!=='undefined')HSTOP=Math.max(HSTOP,.12);try{SND3.boom();SND4.roar()}catch(e){}});return true}}}
+/* orbs: hit effects, homing, trails */
+{const _uf=upFx;upFx=function(dt){_uf.apply(this,arguments);try{
+ for(let i=GNOR.length-1;i>=0;i--){const p=GNOR[i];if(proj.includes(p)){if(p.home&&!p.home.dead){const w=Math.atan2(p.home.y-p.y,p.home.x-p.x);let d=w-p.a;d=Math.atan2(Math.sin(d),Math.cos(d));p.a+=Math.max(-7*dt,Math.min(7*dt,d));const s=Math.hypot(p.vx,p.vy);p.vx=Math.cos(p.a)*s;p.vy=Math.sin(p.a)*s}
+   p.lx=p.x;p.ly=p.y;if(Math.random()<.7)part(p.x,p.y,R(-30,30),R(-30,30),.3,GNE[p.gne].c,R(3,6));continue}
+  GNOR.splice(i,1);if(!p.hit||!p.hit.size)continue;const x=p.lx||p.x,y=p.ly||p.y,E=GNE[p.gne];ring(x,y,40,E.c,.25);gnSpark(x,y,8,220,[E.c,E.c2,'#ffffff']);
+  if(E.k==='bolt'){const o=targets().filter(m=>!m.dead&&!p.hit.has(m)&&D(m.x,m.y,x,y)<260).sort((a,b)=>D(a.x,a.y,x,y)-D(b.x,b.y,x,y))[0];if(o){addFx({k:'gnbolt',x,y,x2:o.x,y2:o.y-10,dur:.25});dealDmg(o,p.dmg*.6,0,60,{stun:.2},p.src)}}
+  if(E.k==='wind')addFx({k:'gnswirl',x,y,dur:.5})}
+ if(P.gnSt)P.gnSt.t+=dt}catch(e){}}}
+{const _dw=drawWorld;drawWorld=function(){_dw.apply(this,arguments);try{if(!P.gnSt)return;g.save();g.globalCompositeOperation='lighter';for(const o of P.gnSt.orbs){const x=P.x+Math.cos(o.b+T*6)*70,y=P.y-8+Math.sin(o.b+T*6)*50;VIS3.gorb({x,y,gne:o.k},0)}g.restore()}catch(e){}}}
+{const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){if(src&&src.id==='genesis'&&m&&!m.pvp)dmg*=1.2;return _dd.call(this,m,dmg,a,kb,eff,src)}}
+{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(typeof MP!=='undefined'&&MP.duel)GSKY.t=0;if(GSKY.t<=0)return;GSKY.t-=dt;const a=Math.min(1,(3-GSKY.t)*3,GSKY.t*2);g.save();g.setTransform(1,0,0,1,0,0);
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,`rgba(20,10,60,${.55*a})`);gr.addColorStop(.5,`rgba(70,30,120,${.45*a})`);gr.addColorStop(1,`rgba(10,30,80,${.55*a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle=`rgba(255,255,255,${.8*a})`;for(let i=0;i<70;i++){const sx=(i*137.5%1)*W||((i*977)%W),sy=(i*71)%H;g.fillRect((i*197)%W,sy,1.5+(i%3),1.5+(i%3))}
+ g.globalCompositeOperation='lighter';g.translate(W/2,H/2);g.rotate(T*.2);for(let i=0;i<3;i++){g.rotate(2.09);const gg=g.createRadialGradient(W*.15,0,4,W*.15,0,W*.3);gg.addColorStop(0,`rgba(200,160,255,${.25*a})`);gg.addColorStop(1,'rgba(120,80,255,0)');g.fillStyle=gg;g.beginPath();g.ellipse(W*.15,0,W*.3,H*.08,0,0,6.28);g.fill()}g.restore()}catch(e){}}}
+
+/* ================= 📚 The Collector ================= */
+NPC.collector={n:'The Collector',col:'#6a3a8a',line:'Every blade, every gun, every fighting style on these seas. Bring me proof you own them all, and I will give you the rarest fruit in the world.'};
+addNpc('collector',IS[0],-260,-240);
+const COLT=['sword','gun','style'];
+function colList(){const out={sword:[],gun:[],style:[]};for(const id in ITEMS){const it=ITEMS[id];if(!out[it.type]||it.adminOnly||it.noCol)continue;out[it.type].push(id)}return out}
+const COLH={combat:['Starting style','初始流派'],cutlass:['Starting sword','初始劍'],flint:['Starting gun','初始槍'],spiritblade:['Clear the Endless Castle','通關無盡城'],wyrmfang:['Drops from Ignivar, the Cataclysm','災厄之龍 Ignivar 掉落'],sovdrake:['Forged by the Drake Forger (Ember Peak)','熔岩峰的屠龍鍛造師鍛造'],heavenfist:['Beat Master Solen\u2019s Trial of Heaven','通過天僧索倫的天之試煉'],
+ ascended:['Ascension (master the four styles)','升華（精通四種流派）'],catfang:['Cataclysm reward','災厄之龍獎勵'],coralblade:['Hidden treasure on the seas','海上的隱藏寶藏'],starblade:['Hidden treasure on the seas','海上的隱藏寶藏'],palecannon:['Hidden treasure on the seas','海上的隱藏寶藏'],moonveil:['Kitsune legend reward','九尾狐傳說獎勵'],cursed:['A secret on Ghost Isle','幽靈島的秘密'],titanfist:['Boss reward','首領獎勵'],katana:['Drops from the final dragon boss','最終巨龍首領掉落'],rifle:['Treasure chest on '+(IS[6]?IS[6].name:'a far island'),(IS[6]?IS[6].name:'遠方島嶼')+'的寶箱']};
+function colHint(id){if(COLH[id])return L(COLH[id][0],COLH[id][1]);try{const q=Q.find(q=>q.rew&&q.rew.item===id);if(q)return L('Quest: ','任務：')+(q.name||q.n||'')+(NPCBY&&NPCBY[q.g]?' · '+NPCBY[q.g].n:'')}catch(e){}
+ try{for(const t in EN){if(typeof bossDrops==='function'&&bossDrops(t).some(d=>d[0]===id))return L('Drops from ','掉落自 ')+(EN[t].n||t)}}catch(e){}
+ try{for(const k in SHOP)if(SHOP[k].includes(id))return L('Sold on ','販售於 ')+IS[k].name}catch(e){}return L('Found somewhere on the seas','在海上的某處')}
+function colProg(){const l=colList(),o={};let all=1;for(const t of COLT){const have=l[t].filter(id=>save.own.includes(id)).length;o[t]=[have,l[t].length];if(have<l[t].length)all=0}o.all=all;return o}
+function showCollector(tab){const l=colList(),pr=colProg(),got=save.gnGot,has=save.eq.fruit==='genesis'||(save.stored||[]).some(x=>x==='genesis'||x&&x.id==='genesis');tab=COLT.includes(tab)?tab:(tab||'sword');
+ const nm={sword:L('Swords','劍'),gun:L('Guns','槍'),style:L('Styles','流派')};const cnt=t=>`${pr[t][0]}/${pr[t][1]}`;
+ const rows=l[tab].slice().sort((a,b)=>(save.own.includes(b)-save.own.includes(a))||Object.keys(RAR).indexOf(ITEMS[a].rar)-Object.keys(RAR).indexOf(ITEMS[b].rar)).map(id=>{const it=ITEMS[id],own=save.own.includes(id);
+  return`<div class="row" style="padding:5px 8px;${own?'':'opacity:.8'}"><div><b style="color:${RAR[it.rar].c}">${own?'✅':'🔒'} ${esc(it.name)}</b><small>${esc(RAR[it.rar].n)}${own?'':' · '+esc(colHint(id))}</small></div></div>`}).join('');
+ open(`<h2>📚 ${esc(L(NPC.collector.n,'收藏家'))}</h2><p>${esc(L(NPC.collector.line,'這片海上所有的劍、所有的槍、所有的格鬥流派。證明你全部擁有，我就給你世界上最稀有的果實。'))}</p>
+ <div class="row" style="border-color:#ffffff"><div><b style="color:#fff">🌌 ${L('Genesis Fruit','創世果實')} · ✨ ${L('Godly','神級')}</b><small>⚔️ ${nm.sword} ${cnt('sword')} · 🔫 ${nm.gun} ${cnt('gun')} · 🥋 ${nm.style} ${cnt('style')}</small></div>
+ ${pr.all?(got&&has?`<b class="gold">${L('Yours ✓','已擁有 ✓')}</b>`:`<button class="btn" data-c="gnClaim">${got?L('Get it again','再次領取'):L('Claim','領取')}</button>`):''}</div>
+ <div class="bs" style="margin:6px 0">${COLT.map(t=>`<button class="btn ${t===tab?'':'alt'}" data-c="colTab" data-v="${t}">${nm[t]} ${cnt(t)}</button>`).join('')}</div>
+ <div style="max-height:44vh;overflow:auto">${rows}</div><div class="acts"><button class="btn alt" data-c="close">${L('Close','關閉')}</button></div>`,'collector')}
+{const _on=openNpc;openNpc=function(n){if(n&&n.id==='collector'){curNpc=n;return showCollector()}return _on.apply(this,arguments)}}
+CMD.colTab=v=>showCollector(v);
+CMD.gnClaim=()=>{if(!colProg().all)return;const first=!save.gnGot;save.gnGot=1;save.titles=save.titles||{};save.titles['The Collector']=1;store();CMD.close();GSKY.t=3;
+ banner(L('🌌 THE GENESIS FRUIT','🌌 創世果實'),L(first?'The Collector bows: "Every weapon of the seas. You have earned creation itself."':'"Take it again. You earned it."',first?'收藏家鞠躬：「海上的每一把武器。你配得上創造本身。」':'「再拿一次吧，這是你應得的。」'));doCallout(L('GENESIS FRUIT','創世果實'),'#ffffff');
+ for(let i=0;i<6;i++)after(i*.2,()=>ring(P.x,P.y,80+i*50,['#ff6a6a','#ffd23a','#7dff8a','#5ad8ff','#c08aff','#ffffff'][i],.6));gnSpark(P.x,P.y,60,500);try{SFX.quest()}catch(e){}after(1.4,()=>dropFruit(P.x+50,P.y,0,'genesis'))};
+/* Chinese */
+if(typeof ZH==='function'&&ZH()){const s=ITEMS.genesis;s.name='創世果實';s.desc='⚜️ 神級 · 創造之果，同時操控星辰、重力和所有元素。只有收藏家會把它交給擁有所有劍、槍和格鬥流派的人。對所有敵人 +20% 傷害。';s.m1d='稜光球：每顆球輪流是不同元素：🔥 火會燒傷、❄️ 冰會減速、⚡ 雷會跳到另一個敵人、🌪️ 風會擊退。';
+ [['稜光長槍','射出一道巨大的彩虹光束，貫穿一條線上的所有東西。'],['元素風暴','火、冰、雷、風之球繞著你轉，然後飛向最近的敵人。'],['重力崩塌','打開一個黑洞把敵人吸在一起，然後爆炸。'],['創世新星','終極 · 戰場上方誕生一顆新星，然後爆發出巨大的光之衝擊。']].forEach(([n,d],i)=>{s.sk[i].n=n;s.sk[i].desc=d});
+ if(FP.genesis)FP.genesis=[['創造','對所有敵人 +20% 傷害'],['四元素','M1 輪流使用火、冰、雷、風']];if(FLY.genesis){FLY.genesis.n='星行';FLY.genesis.desc='乘著星光飛行 40 秒。'}NPC.collector.n='收藏家';
+ Object.assign(ZHD,{'PRISM LANCE':'稜光長槍','ELEMENTAL STORM':'元素風暴','GRAVITY COLLAPSE':'重力崩塌','GENESIS NOVA':'創世新星','GENESIS FRUIT':'創世果實','Genesis Fruit':'創世果實','The Collector':'收藏家'})}
+/* admin */
+CMD.admGen=()=>{CMD.close();dropFruit(P.x+40,P.y,0,'genesis')};
+{const _sa=showAdmin;showAdmin=function(){_sa.apply(this,arguments);setTimeout(()=>{try{if(ADM.tester||menu!=='admin')return;const r=document.getElementById('admGodR');if(r&&!pn.querySelector('[data-c="admGen"]'))r.querySelector('.bs').insertAdjacentHTML('beforeend','<button class="btn" data-c="admGen">🌌 Drop Genesis Fruit</button>')}catch(e){}},30)}}
