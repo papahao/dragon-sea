@@ -146,3 +146,17 @@ function gnBoom(x,y,k,dmg,src){const E=GNE[k];ring(x,y,70,E.c,.3);ring(x,y,40,E.
 {const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(GSKY.t<=0)return;const a=Math.min(1,(3.6-GSKY.t)*2,GSKY.t*2);g.save();g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='lighter';g.translate(W/2,H*.38);g.rotate(T*.35);
  for(let i=0;i<6;i++){g.rotate(1.047);const gg=g.createRadialGradient(W*.12,0,4,W*.12,0,W*.25);gg.addColorStop(0,hexA(GRB[i],.22*a));gg.addColorStop(1,hexA(GRB[i],0));g.fillStyle=gg;g.beginPath();g.ellipse(W*.12,0,W*.26,H*.06,.3,0,6.28);g.fill()}g.setTransform(DPR,0,0,DPR,0,0);
  for(let i=0;i<50;i++){const tw=.5+.5*Math.sin(T*6+i*1.7);g.fillStyle=`rgba(255,255,255,${a*tw})`;g.fillRect((i*233)%W,(i*131)%H,2,2)}g.restore()}catch(e){}}}
+/* v123: Starborne flight — faster, with rainbow star wings, a takeoff burst and a star trail */
+if(FLY.genesis){FLY.genesis.spd=3.1;FLY.genesis.desc=L('Fly very fast on rainbow star wings for 40 seconds.','乘著彩虹星翼高速飛行 40 秒。')}
+{const _db=drawFlyBack;drawFlyBack=function(x,y){if(!P.fly||P.fly.id!=='genesis')return _db.apply(this,arguments);g.save();g.globalCompositeOperation='lighter';const fl=Math.sin(T*7)*.25;
+ for(const s of[-1,1]){for(let i=0;i<6;i++){const a=-Math.PI/2+s*(1.05+i*.16+fl*(i%2?1:.6)),len=46+i*7;g.strokeStyle=hexA(GRB[i],.85);g.lineWidth=6-i*.5;g.lineCap='round';g.beginPath();g.moveTo(x+s*6,y-30);g.quadraticCurveTo(x+s*20+Math.cos(a)*len*.5,y-36+Math.sin(a)*len*.5,x+s*6+Math.cos(a)*len,y-30+Math.sin(a)*len);g.stroke()}
+  const tx=x+s*6+Math.cos(-Math.PI/2+s*1.3)*60,ty=y-30+Math.sin(-Math.PI/2+s*1.3)*60;g.fillStyle='#ffffff';g.beginPath();for(let k=0;k<10;k++){const r=k%2?3:8,b=k/10*6.283+T*4;g.lineTo(tx+Math.cos(b)*r,ty+Math.sin(b)*r)}g.closePath();g.fill()}
+ g.strokeStyle=`rgba(255,255,255,${.5+.3*Math.sin(T*6)})`;g.lineWidth=2;g.beginPath();g.ellipse(x,y-54,14,5,0,0,6.28);g.stroke();
+ for(let i=0;i<6;i++){const b=i/6*6.283+T*3;g.fillStyle=hexA(GRB[i],.9);g.beginPath();g.arc(x+Math.cos(b)*26,y-22+Math.sin(b)*10,3,0,6.28);g.fill()}g.restore()}}
+{const _tf=toggleFly;toggleFly=function(){const was=!!P.fly;const r=_tf.apply(this,arguments);try{if(!was&&P.fly&&P.fly.id==='genesis'){doCallout(L('STARBORNE','星行'),'#ffffff');for(let k=0;k<6;k++)after(k*.06,()=>ring(P.x,P.y,50+k*35,GRB[k],.4));gnSpark(P.x,P.y,50,520);addFx({k:'gnconv',x:P.x,y:P.y-20,dur:.5});if(!(typeof MP!=='undefined'&&MP.duel)){flash=Math.max(flash,.25);shake=Math.max(shake,8)}try{SFX.dash()}catch(e){}}}catch(e){}return r}}
+{let lx=0,ly=0,boomT=0;const _u=update;update=function(dt){_u(dt);try{if(!P.fly||P.fly.id!=='genesis'){lx=P.x;ly=P.y;return}const sp=Math.hypot(P.x-lx,P.y-ly)/Math.max(dt,.001);lx=P.x;ly=P.y;
+ if(sp>60){for(let i=0;i<2;i++)part(P.x+R(-10,10),P.y-30+R(-8,8),R(-30,30),R(-30,30),R(.4,.8),pick(GRB.concat(['#ffffff'])),R(2,5));if(Math.random()<.25)part(P.x,P.y-30,0,0,.5,'#ffffff',R(5,8))}
+ boomT-=dt;if(sp>500&&boomT<=0){boomT=1.2;ring(P.x,P.y-20,70,'#ffffff',.35);ring(P.x,P.y-20,45,pick(GRB),.3)}}catch(e){}}}
+if(typeof ZH==='function'&&ZH())Object.assign(ZHD,{'STARBORNE':'星行'});
+/* fix: flight speed boosts never worked unless you had been stunned once (P.stun started empty) */
+{const _u=update;update=function(dt){if(P.stun===undefined||P.stun===null)P.stun=0;if(P.root===undefined||P.root===null)P.root=0;return _u.apply(this,arguments)}}
