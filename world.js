@@ -50,8 +50,8 @@ function wispTick(dt){for(let i=WISPS.length-1;i>=0;i--){const w=WISPS[i];w.t+=d
 /* ---------- hooks: gameplay ---------- */
 let wKill=0;
 {const _k=kill;kill=function(m){const was=m&&m.dead;wKill=1;try{_k.apply(this,arguments)}finally{wKill=0}if(!m||was||!m.dead||m.pvp)return;
- if(EV&&EV.k==='blood'&&!m.gob){const c=Math.round(coinMul()*ecoin(m.lv)*(m.boss?16:m.elite?4:1));save.coins+=c;text(m.x,m.y-m.r-50,'Blood Moon +'+c,'#ff6b6b',12);if(Math.random()<(m.boss?.3:m.elite?.04:.004))dropFruit(m.x,m.y,m.boss?1:0)}
- if(isNight()&&!m.temp&&Math.random()<(m.boss?.15:m.elite?.02:.002))dropFruit(m.x,m.y,0)}}
+ if(EV&&EV.k==='blood'&&!m.gob){const c=Math.round(coinMul()*ecoin(m.lv)*(m.boss?16:m.elite?4:1));save.coins+=c;text(m.x,m.y-m.r-50,'Blood Moon +'+c,'#ff6b6b',12);if(Math.random()<(m.boss?.12:m.elite?.015:.0012))dropFruit(m.x,m.y,m.boss?1:0)}
+ if(isNight()&&!m.temp&&Math.random()<(m.boss?.06:m.elite?.008:.0006))dropFruit(m.x,m.y,0)}}
 {const _g=gain;gain=function(n){if(wKill&&isNight())n*=1.2;return _g.call(this,n)}}
 {const _h=hurtP;hurtP=function(d){if(EV&&EV.k==='blood')arguments[0]=d*1.25;return _h.apply(this,arguments)}}
 {const _f=upFruitSpawn;upFruitSpawn=function(dt){return _f.call(this,isNight()?dt*1.5:dt)}}

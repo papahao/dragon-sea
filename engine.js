@@ -174,7 +174,7 @@ function kill(m){if(m.dead)return;m.dead=1;secretKill(m);worldKill(m);m.resp=m.e
  if(m.elite)save.elites++;
  for(const q of Q){if(save.q[q.id]!=='act')continue;if(q.ty==='kill'&&q.t===m.t)save.qp[q.id]=(save.qp[q.id]||0)+1;if(q.ty==='elite'&&m.elite)save.qp[q.id]=(save.qp[q.id]||0)+1;if(q.ty==='boss'&&q.t===m.t)save.qp[q.id]=1;if(q.ty==='duel'&&q.t===m.t)save.qp[q.id]=1}
  if(m.e.drop){const q=Q.find(q=>save.q[q.id]==='act'&&q.ty==='collect'&&q.t===m.e.drop);if(q&&Math.random()<.55){save.mat[m.e.drop]=(save.mat[m.e.drop]||0)+1;text(m.x,m.y-m.r-52,'+1 '+MAT[m.e.drop],'#9be15d',13)}}
- const fc=m.boss?.3:m.elite?.04:.004;if(Math.random()<fc)dropFruit(m.x,m.y,m.boss?1:0);
+ const fc=m.boss?.12:m.elite?.015:.0012;if(Math.random()<fc)dropFruit(m.x,m.y,m.boss?1:0);
  if(m.boss){bossLoot(m);hitStop=.25;const first=!save.boss[m.t];save.boss[m.t]=1;endArena(1);slowT=1.4;flash=.6;shake=16;banner(m.n+' defeated!',first&&m.t==='warden'?'The dragon gate has opened…':'Victory!');if(m.t==='warden')burst(IS[4].c[0],IS[4].G,'#ff7a2a',40,2)}
  checkQuests();store()}
 
@@ -334,7 +334,7 @@ function doAct(){const n=P.near;if(!n||P.dead)return;if(questAct(n)||secretAct(n
  if(n.k==='npc'){openNpc(n.n);return}
  if(n.k==='chest'){openChest(n.ch);return}
  if(n.k==='dig'){save.dug[n.dg.id]=1;const c=Math.round(200*(n.dg.I.id+1)**2*R(.8,1.2));save.coins+=c;burst(n.dg.x,n.dg.y,'#c9a36a',24);SFX.coin();
-  if(Math.random()<.5)dropFruit(n.dg.x,n.dg.y+20,0);else save.pot=Math.min(5,save.pot+2);banner('Buried treasure!','+'+c+' coins');store();return}
+  if(Math.random()<.25)dropFruit(n.dg.x,n.dg.y+20,0);else save.pot=Math.min(5,save.pot+2);banner('Buried treasure!','+'+c+' coins');store();return}
  if(n.k==='find'){save.qp[n.q.id]=1;burst(n.f.x,n.f.y,'#f2c14e',20);checkQuests();return}}
 function openChest(ch){save.chest[ch.id]=1;burst(ch.x,ch.y,'#f2c14e',30);SFX.lvl();const i=ch.I.id;
  if(i<5){const c=[400,1600,3600,7000,12000][i];save.coins+=c;save.pot=Math.min(5,save.pot+2);banner('Treasure!',`+${c} coins and 2 potions`)}
