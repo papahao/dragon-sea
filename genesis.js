@@ -185,3 +185,11 @@ function gnNovaBoom(x,y,r,dmg,src){circHit(x,y,r,dmg*.86,950,{stun:1.2,burn:3},s
   P.leap={sx,sy,tx:c.x,ty:c.y,t:0,dur:.9,a:{r:140,kb:300,eff:{}},dmg:dmg*.05,col:'#ffffff',src,el:'light'};after(.9,()=>gnNovaBoom(c.x,c.y,r,dmg,src));return true}
  return _r.apply(this,arguments)}}
 if(typeof ZH==='function'&&ZH())Object.assign(ZHD,{'SKY LANCE':'天空長槍','COMET STORM':'彗星風暴','FALLING SINGULARITY':'墜落奇點','SUPERNOVA DIVE':'超新星俯衝'});
+/* v125: the Genesis Nova star sits in the top corner of the screen instead of over the fight */
+const GSTAR={seen:0,p:0,a:0};
+FX2.gnstar2=(o,p,a)=>{GSTAR.seen=performance.now();GSTAR.p=p;GSTAR.a=a};
+{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(performance.now()-GSTAR.seen>120)return;const p=GSTAR.p,a=GSTAR.a,k=Math.min(1,p/.7),r=(touch?8:10)+k*(touch?28:46),x=W-(touch?250:300),y=touch?70:96;g.save();g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='lighter';
+ g.strokeStyle=`rgba(255,255,255,${.35*a*k})`;g.lineWidth=6*k;g.beginPath();g.moveTo(x,y);g.lineTo(W/2,H/2);g.stroke();
+ const gr=g.createRadialGradient(x,y,1,x,y,r*2.2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,245,215,.85)');gr.addColorStop(.65,'rgba(170,150,255,.35)');gr.addColorStop(1,'rgba(120,80,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*2.2,0,6.28);g.fill();
+ for(let i=0;i<6;i++){g.strokeStyle=hexA(GRB[i],.85);g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,r*(1.15+i*.14),r*(.35+i*.05),T*(.6+i*.25)*(i%2?-1:1),0,6.28);g.stroke()}
+ for(let i=0;i<16;i++){const b=i/16*6.283+T*1.2;g.strokeStyle=hexA(GRB[i%6],.5*a);g.lineWidth=2;g.beginPath();g.moveTo(x+Math.cos(b)*r*.9,y+Math.sin(b)*r*.9);g.lineTo(x+Math.cos(b)*r*(1.9+Math.sin(T*7+i)*.3),y+Math.sin(b)*r*(1.9+Math.sin(T*7+i)*.3));g.stroke()}g.restore()}catch(e){}}}
