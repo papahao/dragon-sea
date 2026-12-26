@@ -49,7 +49,7 @@ function gnOrb(x,y,a,spd,dmg,src,k,o){const p=Object.assign({x,y,vx:Math.cos(a)*
  if(P.gnSt)P.gnSt.t+=dt}catch(e){}}}
 {const _dw=drawWorld;drawWorld=function(){_dw.apply(this,arguments);try{if(!P.gnSt)return;g.save();g.globalCompositeOperation='lighter';for(const o of P.gnSt.orbs){const x=P.x+Math.cos(o.b+T*6)*70,y=P.y-8+Math.sin(o.b+T*6)*50;VIS3.gorb({x,y,gne:o.k},0)}g.restore()}catch(e){}}}
 {const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){if(src&&src.id==='genesis'&&m&&!m.pvp)dmg*=1.2;return _dd.call(this,m,dmg,a,kb,eff,src)}}
-{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(typeof MP!=='undefined'&&MP.duel)GSKY.t=0;if(GSKY.t<=0)return;GSKY.t-=dt;const a=Math.min(1,(3-GSKY.t)*3,GSKY.t*2);g.save();g.setTransform(1,0,0,1,0,0);
+{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(typeof MP!=='undefined'&&MP.duel)GSKY.t=0;if(GSKY.t<=0)return;GSKY.t-=dt;const a=Math.min(1,(3-GSKY.t)*3,GSKY.t*2);g.save();g.setTransform(DPR,0,0,DPR,0,0);
  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,`rgba(20,10,60,${.55*a})`);gr.addColorStop(.5,`rgba(70,30,120,${.45*a})`);gr.addColorStop(1,`rgba(10,30,80,${.55*a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.fillStyle=`rgba(255,255,255,${.8*a})`;for(let i=0;i<70;i++){const sx=(i*137.5%1)*W||((i*977)%W),sy=(i*71)%H;g.fillRect((i*197)%W,sy,1.5+(i%3),1.5+(i%3))}
  g.globalCompositeOperation='lighter';g.translate(W/2,H/2);g.rotate(T*.2);for(let i=0;i<3;i++){g.rotate(2.09);const gg=g.createRadialGradient(W*.15,0,4,W*.15,0,W*.3);gg.addColorStop(0,`rgba(200,160,255,${.25*a})`);gg.addColorStop(1,'rgba(120,80,255,0)');g.fillStyle=gg;g.beginPath();g.ellipse(W*.15,0,W*.3,H*.08,0,0,6.28);g.fill()}g.restore()}catch(e){}}}

@@ -38,7 +38,7 @@ function sunBoom(x,y,r){ring(x,y,r,'#ffb020',.4);ring(x,y,r*.6,'#fff3a0',.3);for
   after(2.3,()=>{circHit(x,y,r,dmg*.4,700,{burn:4,stun:.8},src);addFx({k:'sbring',x,y,r,c:E.col,c2:E.c2,dur:.8});addFx({k:'sunpil',x,y,w:220,dur:1});sunBoom(x,y,r*.6);shake=24;flash=.6;try{SND3.boom()}catch(e){}});return true}
  return _r.apply(this,arguments)}}
 {const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){if(m&&m.boss&&src&&src.id==='spiritblade'&&sbEl()==='sun')dmg*=1.15;return _dd.call(this,m,dmg,a,kb,eff,src)}}
-{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(SUNSKY.t>0){SUNSKY.t-=dt;const a=Math.min(1,SUNSKY.t*2,(2.6-SUNSKY.t)*4)*.35;g.save();g.setTransform(1,0,0,1,0,0);const gr=g.createRadialGradient(W/2,0,20,W/2,0,Math.max(W,H));gr.addColorStop(0,`rgba(255,240,170,${a*1.6})`);gr.addColorStop(1,`rgba(255,150,30,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore()}}catch(e){}}}
+{const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(SUNSKY.t>0){SUNSKY.t-=dt;const a=Math.min(1,SUNSKY.t*2,(2.6-SUNSKY.t)*4)*.35;g.save();g.setTransform(DPR,0,0,DPR,0,0);const gr=g.createRadialGradient(W/2,0,20,W/2,0,Math.max(W,H));gr.addColorStop(0,`rgba(255,240,170,${a*1.6})`);gr.addColorStop(1,`rgba(255,150,30,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore()}}catch(e){}}}
 /* other players see your element */
 {const _mp=mpParty;mpParty=function(m){if(m&&m.t==='af'&&m.id==='spiritblade')m.sbe=sbEl();return _mp.apply(this,arguments)}}
 {const _rv=mpRecv;mpRecv=function(code,d){try{if(d&&d.t==='af'&&d.id==='spiritblade'&&SB_EL[d.sbe]){const fr=d.fr&&isHost()?code:(d.fr||code);if(MP.remote[fr])MP.remote[fr].sbe=d.sbe;if(MP.remote[code])MP.remote[code].sbe=d.sbe}}catch(e){}return _rv.apply(this,arguments)}}
