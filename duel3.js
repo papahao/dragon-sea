@@ -70,3 +70,9 @@ function duResults(){const s=DU.res;if(!s||MP.duel)return;const m=Math.floor(s.s
  if(DU.hurt>0){const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,'rgba(255,0,0,0)');gr.addColorStop(1,`rgba(255,30,20,${DU.hurt*1.2})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
  g.restore()}catch(e){}}}
 if(typeof ZH==='function'&&ZH())Object.assign(ZHD,{'Rematch':'再戰'});
+/* v127 fixes: duel health is 4000 from the moment the duel starts (countdown too), and losing a round
+   never triggers the normal death/respawn (which made the loser untouchable for a while) */
+{const _hm=hpMul;hpMul=function(){if(typeof MP!=='undefined'&&MP.on&&MP.duel&&MP.duel.opp&&MP.duel.sc){const base=100+12*(save.lv-1)+10*save.st.vit+(save.trink&&save.trink.coconut?25:0);return DUEL_HP/Math.max(1,base)}return _hm.apply(this,arguments)}}
+{const _ds=mpDuelStart;mpDuelStart=function(){const r=_ds.apply(this,arguments);try{if(MP.duel){P.hp=maxHp();P.dead=0}}catch(e){}return r}}
+{const _dl=mpDuelLose;mpDuelLose=function(why){const d=MP.duel;const r=_dl.apply(this,arguments);try{if(MP.duel&&MP.duel===d){P.dead=0;P.hp=maxHp()}}catch(e){}return r}}
+{const _u=update;update=function(dt){_u(dt);try{const d=MP.duel;if(!d||!d.sc)return;if(window.PVPG)window.PVPG.r=24;if(d.t<=0){P.dead=0;if(P.hp<maxHp())P.hp=maxHp()}}catch(e){}}}
