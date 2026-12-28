@@ -5,7 +5,7 @@ const DEVICE=!IS_TOUCH?'pc':SMALLDIM>=700?'tablet':'phone';
 const STG=Object.assign({vol:80,amb:1,shake:'full',q:'auto',dmg:1,tbs:DEVICE==='tablet'?'l':DEVICE==='phone'?'s':'m',fps:0,notif:1},(()=>{try{return JSON.parse(localStorage.getItem('dragonSea.settings')||'{}')}catch(e){return{}}})());
 let GVOL=STG.vol/100,QF=1;
 const qLevel=()=>STG.q==='auto'?(DEVICE==='phone'?'medium':'high'):STG.q;
-function QDPR(){const q=qLevel();return q==='high'?2:q==='medium'?1.5:1}
+function QDPR(){const q=qLevel(),d=devicePixelRatio||1;return q==='high'?Math.min(d,3):q==='medium'?Math.min(d,2):Math.min(d,1.5)}
 const shkM=()=>({full:1,reduced:.4,off:0})[STG.shake]??1;
 function applySettings(){GVOL=STG.vol/100;const q=qLevel();QF=q==='high'?1:q==='medium'?.6:.3;document.documentElement.style.setProperty('--tbs',({s:.85,m:1,l:1.2})[STG.tbs]||1);document.body.dataset.dev=DEVICE;try{localStorage.setItem('dragonSea.settings',JSON.stringify(STG))}catch(e){}try{resize()}catch(e){}}
 /* device CSS */
