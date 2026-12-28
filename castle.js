@@ -16,7 +16,7 @@ const CSC={x:CSL.c[0],y:CSL.c[1]};
 
 /* ================= the gate NPC on Palm Cove ================= */
 Object.assign(NPC,{csgate:{n:'Castle Gatekeeper',col:'#3a1a3a',line:'A castle that floats where no sea can reach… eight demons wait inside. Clear them all and the Spirit Blade is yours.'}});
-addNpc('csgate',IS[0],210,-120);
+addNpc('csgate',IS[13]||IS[0],210,-120);
 const CS_BOSS=['yeti','sandking','warden','nerissa','paleking','seraphon','lantern','oni'];
 const CS_NAMES={lantern:'Lantern Wraith',oni:'Moonblade Oni'};
 function showGate(){const best=save.csBest||0,lv=save.lv;
@@ -137,7 +137,7 @@ if(typeof ADM_MAP!=='undefined')ADM_MAP.unshift([/Castle/,'bosses']);
 setInterval(()=>{if(!cine&&document.body.classList.contains('cin')){document.body.classList.remove('cin');if(P.di>1)P.di=0}},300);
 /* v97: a Castle Gatekeeper on every island */
 {const free=(x,y)=>!npcs.some(n=>D(n.x,n.y,x,y)<110);
- IS.forEach((I,i)=>{if(i===0||I.secret||I.raid||I.castle||!I.npc)return;const id='csgate'+i;NPC[id]=NPC.csgate;
+if(0)IS.forEach((I,i)=>{if(i===0||I.secret||I.raid||I.castle||!I.npc)return;const id='csgate'+i;NPC[id]=NPC.csgate;
   let ok=0;for(const [dx,dy] of [[210,-120],[-210,-120],[210,120],[-210,120],[0,-200],[0,200],[300,0],[-300,0]]){const p=npcSpot(I,dx,dy);if(p&&free(p.x,p.y)){addNpc(id,I,dx,dy);ok=1;break}}
   if(!ok)addNpc(id,I,210,-120)})}
 {const _on=openNpc;openNpc=function(n){if(n&&/^csgate\d+$/.test(n.id)){curNpc=n;return showGate()}return _on(n)}}

@@ -17,10 +17,10 @@ function brdTick(){if(!MP.on){if(P.ride)P.ride=null;brdUi(null);return}
   const a=(r.ba||0)+1.5708,[sx,sy]=P.ride.seat;P.x=r.rx+Math.cos(a)*sx-Math.sin(a)*sy;P.y=r.ry+Math.sin(a)*sx+Math.cos(a)*sy;P.moving=0;P.sail=0;if(P.fly)P.fly=null;brdUi('leave');return}
  if(P.dead||cine||P.form&&P.form.fly){brdUi(null);return}let best=null,bd=170;for(const c in MP.remote){const r=MP.remote[c];if(!r.s||r.d)continue;const d=D(P.x,P.y,r.rx,r.ry);if(d<bd){bd=d;best=r}}brdUi(best?best.c:null)}
 const brdB=document.createElement('button');brdB.id='brdB';brdB.className='btn';brdB.style.cssText='position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:5;display:none;font-weight:800;box-shadow:0 6px 20px #0008';document.getElementById('wrap').appendChild(brdB);
-let brdCur=undefined;function brdUi(v){if(v===brdCur)return;brdCur=v;if(!v){brdB.style.display='none';return}brdB.style.display='';brdB.textContent=v==='leave'?'⛵ Leave boat (B)':'⛵ Board '+fName(v)+"'s boat (B)"}
+let brdCur=undefined;function brdUi(v){if(v===brdCur)return;brdCur=v;if(!v){brdB.style.display='none';return}brdB.style.display='';brdB.textContent=v==='leave'?'⛵ Leave boat':'⛵ Board '+fName(v)+"'s boat"}
 const brdGo=()=>{if(brdCur==='leave')brdEnd();else if(brdCur)brdStart(brdCur)};
 for(const ev of['touchstart','mousedown'])brdB.addEventListener(ev,e=>{e.stopPropagation();e.preventDefault();brdGo()},{passive:false});
-addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&gameOn&&!isOpen()&&!cine&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&brdCur)brdGo()});
+addEventListener('keydown',e=>{if(0&&(e.key==='b'||e.key==='B')&&gameOn&&!isOpen()&&!cine&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&brdCur)brdGo()});
 {const _rv=mpRecv;mpRecv=function(code,d){if(d&&d.t==='brd'){notify('⛵',fName(code)+(d.on?' jumped aboard your boat!':' left your boat'),'#9fe0ff');return}if(d&&d.t==='rt'&&d.to===MPS.code&&d.m&&d.m.t==='brd')return mpRecv(d.fr,d.m);return _rv.apply(this,arguments)}}
 {const _u=update;update=function(dt){_u(dt);try{brdTick()}catch(e){console.warn(e)}}}
 {const _ss=showTitle;showTitle=function(){P.ride=null;brdUi(null);return _ss.apply(this,arguments)}}

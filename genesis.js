@@ -56,7 +56,7 @@ function gnOrb(x,y,a,spd,dmg,src,k,o){const p=Object.assign({x,y,vx:Math.cos(a)*
 
 /* ================= 📚 The Collector ================= */
 NPC.collector={n:'The Collector',col:'#6a3a8a',line:'Every blade, every gun, every fighting style on these seas. Bring me proof you own them all, and I will give you the rarest fruit in the world.'};
-addNpc('collector',IS[0],-260,-240);
+addNpc('collector',IS[14]||IS[0],-220,-160);
 const COLT=['sword','gun','style'];
 function colList(){const out={sword:[],gun:[],style:[]};for(const id in ITEMS){const it=ITEMS[id];if(!out[it.type]||it.adminOnly||it.noCol)continue;out[it.type].push(id)}return out}
 const COLH={combat:['Starting style','初始流派'],cutlass:['Starting sword','初始劍'],flint:['Starting gun','初始槍'],spiritblade:['Clear the Endless Castle','通關無盡城'],wyrmfang:['Drops from Ignivar, the Cataclysm','災厄之龍 Ignivar 掉落'],sovdrake:['Forged by the Drake Forger (Ember Peak)','熔岩峰的屠龍鍛造師鍛造'],heavenfist:['Beat Master Solen\u2019s Trial of Heaven','通過天僧索倫的天之試煉'],

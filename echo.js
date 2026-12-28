@@ -5,7 +5,7 @@ const ECHO_I=(()=>{const I={id:IS.length,name:'The Echo Rift',min:ECHO_LV,lv:'Ra
 const EC={x:ECHO_I.c[0],y:ECHO_I.c[1]};
 TRINK.echotrophy=['Echo Rift Trophy','Proof you sealed the Echo Rift','#7af0ff'];
 NPC.echo={n:'Rift Keeper',col:'#3a4aa8',line:'A rift that shows you your own strength… whatever your level, the echoes inside will match you.'};
-addNpc('echo',IS[0],-210,-120);
+addNpc('echo',(typeof RING!=='undefined'&&RING)||IS[25]||IS[0],380,140);
 const ECHO_GATE=(()=>{const n=NPCBY.echo;return{x:n.x+60,y:n.y}})();
 const ECHO_MINI=['barnacle','thorn','yeti','sandking','warden','nerissa','paleking'],ECHO_FINAL=['seraphon','nerissa','paleking','warden','sandking'];
 RDEF.echo={k:'echo',name:'The Echo Rift',I:ECHO_I,c:EC,gate:ECHO_GATE,waves:[[['crab',3]],[['crab',4]]],b1:['barnacle'],b2:['seraphon'],w:'Rift Echoes',cd:'echoCd',clr:'echoClears',trophy:'echotrophy',awk:0,final:'The Rift Echo fades!'};

@@ -80,7 +80,7 @@ function bmvCast(m){const L2=BMV[m.t];if(!L2)return;const mv=L2[(m.bmI=(m.bmI===
 {const _bm=bossMove;bossMove=function(m,a){const o=BCTX;BCTX=m;try{return _bm.apply(this,arguments)}finally{BCTX=o}}}
 if(typeof b3sig==='function'){const _bs=b3sig;b3sig=function(m){const o=BCTX;BCTX=m;try{return _bs.apply(this,arguments)}finally{BCTX=o}}}
 /* move name over the boss + darkness for ink and fog */
-{const _dm=drawMob;drawMob=function(m){_dm.apply(this,arguments);try{if(m.bmName&&!m.dead&&vis(m.x,m.y,200)){const th=BTH[m.t],c=th?THC[th][0]:'#ff9a6a';label(m.x,m.y-(m.r||40)-70,'⚠️ '+m.bmName.n,c,16)}}catch(e){}}}
+{const _dm=drawMob;drawMob=function(m){_dm.apply(this,arguments);try{if(m.bmName&&!m.dead&&vis(m.x,m.y,200)){const th=BTH[m.t],c=th?THC[th][0]:'#ff9a6a';label(m.x,m.y-(m.r||40)-62,'⚠️ '+m.bmName.n,c,12)}}catch(e){}}}
 {const _dw=drawWeather;drawWeather=function(dt){_dw.apply(this,arguments);try{if(DARK.t<=0)return;DARK.t-=dt;const a=Math.min(.55,DARK.t*.4);g.save();g.setTransform(DPR,0,0,DPR,0,0);const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.6);gr.addColorStop(0,'rgba(5,5,15,0)');gr.addColorStop(1,`rgba(5,5,15,${a+.25})`);g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore()}catch(e){}}}
 /* Chinese names */
 if(typeof ZH==='function'&&ZH())Object.assign(ZHD,{'Cannon Barrage':'砲彈齊射','Anchor Swing':'鐵錨橫掃','Rum Barrel':'朗姆酒桶','Thorn Spikes':'荊棘尖刺','Boulder Roll':'巨石翻滾','Vine Snare':'藤蔓陷阱','Ice Breath':'冰之吐息','Icicle Rain':'冰錐雨','Freezing Slam':'冰凍重擊',

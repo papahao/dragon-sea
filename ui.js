@@ -149,7 +149,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&!b.di
 document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||P.dead||cine)return;au();CMD[b.dataset.c]()});
 
 /* ---------- input ---------- */
-const HOT={i:showInv,p:showStats,u:showPerks,l:showQuests,m:showMap};
+const HOT={};
 addEventListener('keydown',e=>{if(e.key==='`'&&menu!=='admlogin'){e.preventDefault();au();openAdmin();return}const k=e.key.toLowerCase();
  if(isOpen()){if(k==='escape'||(HOT[k]&&menu!=='title'&&menu!=='death'&&menu!=='fruit'&&menu===({i:'inv',p:'stats',u:'perks',l:'quests',m:'map'})[k]))CMD.close();else if(HOT[k]&&['inv','stats','perks','quests','map'].includes(menu))HOT[k]();return}
  if(cine)return;au();K[k]=1;

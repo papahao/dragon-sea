@@ -259,7 +259,7 @@ function hud(){g.textAlign='left';const sm=W<640;const cH=cine?0:compass(sm);
  let y=98+cH;if(sm&&!cine&&((dragon&&dragon.awake&&!dragon.dead)||(arena&&arena.m&&!arena.m.dead)))y=Math.max(y,218);
  {const on=inCombat(),ix=240,iy=68;C(ix,iy,11,on?'#a32a1f':'#1f4a36');g.strokeStyle=on?'#ffd0c8':'#7dff8a';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(ix-5,iy-5);g.lineTo(ix+5,iy+5);g.moveTo(ix+5,iy-5);g.lineTo(ix-5,iy+5);g.stroke();g.lineCap='butt';
    if(on){g.strokeStyle='#ff6b5b';g.lineWidth=2.5;g.beginPath();g.arc(ix,iy,13,-1.57,-1.57+6.283*P.combatT/COMBAT_TIME);g.stroke()}}
- {const pa=typeof perkAvail==='function'?perkAvail():0;if(save.pts>0||pa>0){const s=[save.pts>0?`+${save.pts} stat (P)`:'',pa>0?`+${pa} perk (U)`:''].filter(Boolean).join('  ·  ');g.font='800 12px Nunito,sans-serif';const w=g.measureText(s).width+24;g.fillStyle=`rgba(242,193,78,${.88+.12*Math.sin(T*4)})`;rr(10,y,w,22,11);g.fill();g.fillStyle='#2e1c0f';g.fillText(s,22,y+15);y+=30}}
+ {const pa=typeof perkAvail==='function'?perkAvail():0;if(false&&(save.pts>0||pa>0)){const s=[save.pts>0?`+${save.pts} stat (P)`:'',pa>0?`+${pa} perk (U)`:''].filter(Boolean).join('  ·  ');g.font='800 12px Nunito,sans-serif';const w=g.measureText(s).width+24;g.fillStyle=`rgba(242,193,78,${.88+.12*Math.sin(T*4)})`;rr(10,y,w,22,11);g.fill();g.fillStyle='#2e1c0f';g.fillText(s,22,y+15);y+=30}}
  // quest tracker
  const acts=(typeof bhActs==='function'?bhActs():[]).concat(Q.filter(q=>save.q[q.id]==='act'));if(acts.length){const tq=trackedQ();const lines=[tq,...acts.filter(q=>q!==tq)].filter(Boolean).slice(0,sm?1:3);
   lines.forEach((q,i)=>{const pr=qHint(q),main=i===0,cw=sm?Math.min(250,W-24):250;g.font=`800 ${main?12:11}px Nunito,sans-serif`;const t1=(q.main?'★ ':'')+q.name,h=main?50:24;

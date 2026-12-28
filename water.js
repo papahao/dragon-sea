@@ -22,7 +22,7 @@ const wNormal=()=>!((typeof RC!=='undefined'&&D(cam.x,cam.y,RC.x,RC.y)<2600)||(t
   g.lineCap='round';for(let k=0;k<2;k++){g.strokeStyle=`rgba(255,255,255,${k?.05:.08})`;g.lineWidth=k?6:3;const sp=k?260:170;
    for(let y=Math.floor(VY0/sp)*sp;y<VY1+sp;y+=sp){g.beginPath();for(let x=VX0-40;x<=VX1+40;x+=24){const yy=y+Math.sin(x*.006+T*(k?.5:.8)+y*.01)*14+Math.sin(x*.017-T*1.1)*4;x===VX0-40?g.moveTo(x,yy):g.lineTo(x,yy)}g.stroke()}}
   // sun glints
-  for(let x=Math.floor(VX0/90)*90;x<VX1;x+=90)for(let y=Math.floor(VY0/90)*90;y<VY1;y+=90){const h=((x*73856093)^(y*19349663))>>>0,a=Math.sin(T*1.8+(h%1000)/159);if(a<.9)continue;const xx=x+(h%67),yy=y+((h>>8)%61),s=(a-.9)*10;g.fillStyle=`rgba(255,255,255,${s*.8})`;g.beginPath();g.ellipse(xx,yy,7*s+2,1.3,0,0,6.283);g.fill()}}}
+  for(let x=Math.floor(VX0/90)*90;x<VX1;x+=90)for(let y=Math.floor(VY0/90)*90;y<VY1;y+=90){const h=((x*73856093)^(y*19349663))>>>0,a=Math.sin(T*1.8+(h%1000)/159);if(a<.9)continue;const xx=x+(h%67),yy=y+((h>>8)%61),s=(a-.9)*10;g.fillStyle=`rgba(255,255,255,${s*.45})`;g.beginPath();g.ellipse(xx,yy,7*s+2,1.3,0,0,6.283);g.fill()}}}
 /* smooth boat wake */
 let wkT=0;
 {const _uf=upFx;upFx=function(dt){_uf.apply(this,arguments);const sp=Math.hypot(boat.vx||0,boat.vy||0);
