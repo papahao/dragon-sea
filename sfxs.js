@@ -35,5 +35,11 @@ function smp(k,v,rate,at,wet){try{const L2=SMPL.buf[k];if(!L2||!L2.length||!AC||
 /* SFX names that call S2 by reference keep working; also hook the ones that point at their own beeps */
 {const one=(k,f)=>{if(SFX[k]){const o=SFX[k];SFX[k]=function(){if(!f())o.apply(this,arguments)}}};
  one('error',()=>smp('error',.4));one('open',()=>smp('open',.35));one('close',()=>smp('close',.35))}
-/* sword hits ring like metal, punches thump, sword swings sometimes "slice" */
-{const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){const h0=m&&m.hp;const r=_dd.apply(this,arguments);try{if(m&&h0>m.hp&&src&&src.id&&ITEMS[src.id]&&gate('smphit',60)){const t=ITEMS[src.id].type;if(t==='sword')smp('slice',.22,1.1);else if(t==='style')smp(dmg>m.max*.05?'punch_heavy':'punch_medium',.3)}}catch(e){}return r}}
+/* v136: snappy, punchy "pow" when enemies get hit (in the style of classic action-game hit sounds) */
+let HITX=0;
+function bloxHit(kind,big){const d=typeof MP!=='undefined'&&MP.duel?.6:1;
+ if(!smp(big?'punch_heavy':'punch_medium',big?.5:.42,big?1.05:1.28))nz({type:'lowpass',f0:1400,f1:200,d:.08,v:.35*d});
+ nz({type:'highpass',f0:2400,d:.04,v:.2*d});os({type:'sine',f0:big?150:190,f1:60,d:big?.12:.07,v:(big?.32:.24)*d});
+ if(kind==='sword')smp('metal_light',.16,1.5);else if(kind==='gun')nz({f0:3200,f1:1500,d:.05,v:.12*d,q:2})}
+{const O2={thud:S2.thud,shing:S2.shing};S2.thud=function(k){if(HITX){bloxHit(HITX.kind,HITX.big);return}return O2.thud.apply(this,arguments)};S2.shing=function(){if(HITX){bloxHit('sword',HITX.big);return}return O2.shing.apply(this,arguments)}}
+{const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){const it=src&&src.id&&ITEMS[src.id];HITX={kind:it&&it.type,big:m&&m.max?dmg>=m.max*.06:false};try{return _dd.apply(this,arguments)}finally{HITX=0}}}
