@@ -96,18 +96,37 @@ drawAvatar=function(c,x,y,z,lk,o){o=o||{};lk=lk.length<17?cuLook(lk):lk;const fx
 let CUTAB=0;
 showCustom=function(first){CUF=first?1:0;if(!CUW||CUW.length<17)CUW=cuLook(CUW||save.look);const w=CUW,ZZ=typeof ZH==='function'&&ZH(),N=(a,az,i)=>ZZ&&az?az[i]:a[i];
  const row=(t,h)=>`<div class="curow"><b>${t}</b><div class="cubs">${h}</div></div>`,cols=(k,arr)=>arr.map((c,i)=>cuSw(k,i,w[k]===i,c)).join(''),names=(k,arr,az)=>arr.map((n,i)=>cuSw(k,i,w[k]===i,null,N(arr,az,i))).join('');
- const tabs=[L('Body','身體'),L('Hair','頭髮'),L('Clothes','衣服'),L('Extras','配件')];let body='';
+ const tabs=[L('Body','身體'),L('Hair','頭髮'),L('Clothes','衣服'),L('Extras','配件'),'⭐ '+L('Saved','已儲存')];let body='';
  if(CUTAB===0)body=row(L('Skin','膚色'),cols(0,CU.skin))+row(L('Eyes','眼睛'),cols(5,CU.eye))+row(L('Face mark','臉部標記'),names(16,CU.mark,CU.markZ));
  else if(CUTAB===1)body=row(L('Hair style','髮型'),names(1,CU.hairS,CU.hairSZ))+row(L('Hair color','髮色'),cols(2,CU.hairC))+row(L('Color pattern','顏色樣式'),names(8,CU.hairP,CU.hairPZ))+(w[8]?row(L('Second color','第二種顏色'),cols(7,CU.hairC)):'');
  else if(CUTAB===2){body=row(L('Shirt','上衣'),cols(4,CU.out))+row(L('Jacket','外套'),names(9,CU.jack,CU.jackZ));
   if(w[9]){body+=row(L('Pattern','圖案'),names(10,CU.pat,CU.patZ))+row(L('Color set','配色'),CU.jset.map((s,i)=>cuSw(11,i,w[11]===i,`linear-gradient(135deg,${s[0]} 50%,${s[1]} 50%)`)).join('')+cuSw(11,CU.jset.length,w[11]===CU.jset.length,null,L('Own','自訂')));
    if(w[11]===CU.jset.length)body+=row(L('Main color','主色'),cols(12,CU.jc))+row(L('Pattern color','圖案顏色'),cols(13,CU.jc))}}
+ else if(CUTAB===4)body=cuSavedHtml();
  else body=row(L('Hat','帽子'),names(3,CU.hat,CU.hatZ))+row(L('Scarf','圍巾'),names(14,CU.scarf,CU.scarfZ))+(w[14]?row(L('Scarf color','圍巾顏色'),cols(15,CU.jc)):'')+row(L('Cape (from level 20)','披風（等級 20 開始）'),cuSw('6',1,w[6]===1,null,L('On','開'))+cuSw('6',0,w[6]===0,null,L('Off','關')));
  open(`<style>.cuwrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.cuprev{flex:0 0 170px;text-align:center}#cuCv{width:170px;height:190px;border-radius:14px;background:radial-gradient(#3b6f8a,#1a3a52);border:2px solid rgba(255,210,58,.5)}.curows{flex:1 1 260px;max-height:46vh;overflow:auto}.curow{margin:0 0 8px}.curow b{display:block;font-size:13px;margin-bottom:4px}.cubs{display:flex;flex-wrap:wrap;gap:6px}.cusw{min-width:30px;height:30px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#f6ead0;font:700 12px system-ui;padding:0 8px;cursor:pointer}.cusw.on{border-color:#ffd23a;box-shadow:0 0 0 2px rgba(255,210,58,.45)}.cutabs{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}</style>
  <h2>🏴‍☠️ ${L('Create your pirate','打造你的海盜')}</h2><p>${L('Pick how your character looks. You can change it any time in Settings.','選擇你角色的樣子。之後可以隨時在設定裡更改。')}</p>
  <div class="cutabs">${tabs.map((t,i)=>`<button class="btn ${i===CUTAB?'':'alt'}" data-c="cuTab" data-v="${i}">${t}</button>`).join('')}</div>
  <div class="cuwrap"><div class="cuprev"><canvas id="cuCv" width="340" height="380"></canvas><div class="acts" style="justify-content:center"><button class="btn alt" data-c="cuRand">🎲 ${L('Random','隨機')}</button></div></div><div class="curows">${body}</div></div>
- <div class="acts"><button class="btn" data-c="cuSave">${first?L('Set sail ▶','出航 ▶'):L('Save','儲存')}</button>${first?'':`<button class="btn alt" data-c="close">${L('Cancel','取消')}</button>`}</div>`,'cust');cuPrev()};
-CMD.cuTab=v=>{CUTAB=Math.max(0,Math.min(3,+v||0));showCustom(CUF)};
+ <div class="acts"><button class="btn" data-c="cuSave">${first?L('Set sail ▶','出航 ▶'):L('Save','儲存')}</button>${first?'':`<button class="btn alt" data-c="close">${L('Cancel','取消')}</button>`}</div>`,'cust');cuPrev();cuSavedDraw()};
+CMD.cuTab=v=>{CUTAB=Math.max(0,Math.min(4,+v||0));showCustom(CUF)};
 CMD.cuRand=()=>{const r=n=>Math.floor(Math.random()*n);CUW=cuLook([r(CU.skin.length),r(CU.hairS.length),r(CU.hairC.length),r(CU.hat.length),r(CU.out.length),r(CU.eye.length),Math.random()<.7?1:0,r(CU.hairC.length),Math.random()<.5?0:r(CU.hairP.length),Math.random()<.4?0:r(CU.jack.length),r(CU.pat.length),r(CU.jset.length),r(CU.jc.length),r(CU.jc.length),Math.random()<.6?0:r(3),r(CU.jc.length),Math.random()<.6?0:r(CU.mark.length)]);showCustom(CUF)};
 {const _cs=CMD.cuSave;CMD.cuSave=function(){CUW=cuLook(CUW);return _cs.apply(this,arguments)}}
+
+/* saved avatars: keep up to 8 looks and switch to one any time */
+const CUMAX=8;let CUDEL=-1;
+function cuSaved(){if(!Array.isArray(save.looks))save.looks=[];return save.looks}
+function cuSavedHtml(){const a=cuSaved(),ZZ=typeof ZH==='function'&&ZH(),cur=JSON.stringify(cuLook(save.look));
+ let h=`<div class="curow"><b>${L('Your saved looks','你儲存的造型')} (${a.length}/${CUMAX})</b><small style="opacity:.75">${L('Save the look you are making now, then wear any saved look with one tap.','先儲存你正在做的造型，之後點一下就能換上任何已儲存的造型。')}</small></div>
+ <div class="acts" style="margin:4px 0 10px"><button class="btn" data-c="cuSlotAdd" ${a.length>=CUMAX?'disabled':''}>💾 ${L('Save this look','儲存這個造型')}</button></div><div class="cuslots">`;
+ if(!a.length)h+=`<p style="opacity:.7">${L('No saved looks yet.','還沒有儲存的造型。')}</p>`;
+ a.forEach((o,i)=>{const on=JSON.stringify(cuLook(o.lk))===cur;h+=`<div class="cuslot${on?' on':''}"><canvas class="cuoc" data-i="${i}" width="120" height="130"></canvas><b>${o.n||L('Look','造型')+' '+(i+1)}</b>${on?`<small>✓ ${L('Wearing','穿著中')}</small>`:''}
+  <div class="cusb"><button class="btn" data-c="cuSlotWear" data-v="${i}">${L('Wear','換上')}</button><button class="btn alt" data-c="cuSlotEdit" data-v="${i}">${L('Edit','編輯')}</button><button class="btn alt" data-c="cuSlotDel" data-v="${i}">${CUDEL===i?L('Sure?','確定？'):'🗑'}</button></div></div>`});
+ return h+`</div><style>.cuslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.cuslot{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:6px;text-align:center;font-size:12px}.cuslot.on{border-color:#ffd23a}.cuslot canvas{width:84px;height:91px;display:block;margin:0 auto;border-radius:10px;background:radial-gradient(#3b6f8a,#1a3a52)}.cuslot b,.cuslot small{display:block}.cusb{display:flex;gap:4px;justify-content:center;margin-top:4px}.cusb .btn{padding:4px 7px;font-size:11px;min-width:0}</style>`}
+function cuSavedDraw(){try{document.querySelectorAll('.cuoc').forEach(cv=>{const o=cuSaved()[+cv.dataset.i];if(!o)return;const c=cv.getContext('2d');c.clearRect(0,0,120,130);c.save();c.setTransform(2.6,0,0,2.6,60,92);drawAvatar(c,0,0,0,cuLook(o.lk),{face:Math.PI/2,moving:false,cape:true});c.restore()})}catch(e){}}
+CMD.cuSlotAdd=()=>{const a=cuSaved();if(a.length>=CUMAX)return;CUW=cuLook(CUW||save.look);a.push({n:L('Look','造型')+' '+(a.length+1),lk:CUW.slice()});CUDEL=-1;store();try{SFX.click()}catch(e){}showCustom(CUF)};
+CMD.cuSlotWear=v=>{const o=cuSaved()[+v];if(!o)return;save.look=cuLook(o.lk);CUW=save.look.slice();CUDEL=-1;store();try{if(typeof mpState==='function')mpState()}catch(e){}try{burst(P.x,P.y-10,'#ffd23a',18,1);SFX.quest()}catch(e){}showCustom(CUF)};
+CMD.cuSlotEdit=v=>{const o=cuSaved()[+v];if(!o)return;CUW=cuLook(o.lk);CUTAB=0;CUDEL=-1;showCustom(CUF)};
+CMD.cuSlotDel=v=>{v=+v;if(CUDEL!==v){CUDEL=v;showCustom(CUF);return}cuSaved().splice(v,1);CUDEL=-1;store();showCustom(CUF)};
+CMD.cuSlots=()=>{CUW=cuLook(save.look);CUTAB=4;CUDEL=-1;showCustom(0)};
+{const _ss=showSettings;showSettings=function(){_ss.apply(this,arguments);try{const r=[...pn.querySelectorAll('.row')].find(e=>e.innerHTML.includes('data-c="custOpen"'));if(r&&!pn.querySelector('[data-c="cuSlots"]')){const b=document.createElement('button');b.className='btn alt';b.dataset.c='cuSlots';b.textContent='⭐ '+L('Saved looks','已儲存造型');r.appendChild(b)}}catch(e){}}}
