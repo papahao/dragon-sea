@@ -114,7 +114,7 @@ function erTick(dt){if(!ER)return;if(P.dead){ER.deadT=(ER.deadT||0)+dt;if(ER.dea
    if(m.erObj==='nest'){m.sp2-=dt;if(m.sp2<=0){m.sp2=q.spawn;if(mobs.filter(k=>k.er&&k.erScar&&!k.dead).length<8){const s=erMob('scorpion',m.x+R(-40,40),m.y+R(20,50),{erScar:1,n:L('Scarab','聖甲蟲'),hpx:.7,dmx:.7,r:16});burst(s.x,s.y,'#e8c890',10,.8)}}}}
   if(q.cold){let warm=0;for(const o of ER.obj)if(o.fire&&near(o,130))warm=1;ER.cold=Math.max(0,Math.min(1,ER.cold+(warm?-.5:.07)*dt));if(ER.cold>=1){ER.ct=(ER.ct||0)+dt;if(ER.ct>.6){ER.ct=0;hurtP(maxHp()*.06,{slow:1},1);text(P.x,P.y-50,L('Freezing!','凍僵了！'),'#bfe8ff',14)}}}
   if(!left.length)erStageDone()}
- else if(q.k==='collect'){for(const o of ER.obj){if(o.done)continue;if(q.move){o.x+=o.vx*dt;o.y+=o.vy*dt;if(Math.abs(o.x-ERX)>560)o.vx*=-1;if(Math.abs(o.y-ERY)>370)o.vy*=-1;const d=D(P.x,P.y,o.x,o.y);if(d<160){const a=Math.atan2(o.y-P.y,o.x-P.x);o.x+=Math.cos(a)*60*dt;o.y+=Math.sin(a)*60*dt}}
+ else if(q.k==='collect'){for(const o of ER.obj){if(o.done)continue;if(q.move){o.x+=o.vx*dt;o.y+=o.vy*dt;const d=D(P.x,P.y,o.x,o.y);if(d<160){const a=Math.atan2(o.y-P.y,o.x-P.x);o.x+=Math.cos(a)*60*dt;o.y+=Math.sin(a)*60*dt}erKeep(o)}
    if(near(o,46)){o.done=1;burst(o.x,o.y,col,14,.9);try{SFX.pickup()}catch(e){}}}
   if(q.wind){for(const w of ER.wind){const dx=w.x1-w.x0,dy=w.y1-w.y0,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,px=P.x-w.x0,py=P.y-w.y0,t=px*ux+py*uy,off=Math.abs(px*uy-py*ux);if(t>0&&t<l&&off<55){mv(P,ux*330*dt,uy*330*dt,1);if(Math.random()<dt*20)addFx&&burst(P.x,P.y,'#d8fff0',2,.4)}}}
   if(q.strikes){ER.pt+=dt;if(ER.pt>1.1){ER.pt=0;for(let k=0;k<2;k++)cs2W(ERX+R(-520,520),ERY+R(-340,340),70,1,edmg(ER.lv)*.8,'#c99bff',{stun:.4})}}
@@ -280,3 +280,10 @@ CMD.admAwkReset=()=>{const f=save.eq&&save.eq.fruit;if(!isEF(f))return;save.awk2
 {const _sa=showAdmin;showAdmin=function(){_sa.apply(this,arguments);setTimeout(()=>{try{if(ADM.tester||menu!=='admin')return;const r=document.getElementById('admGodR');if(r&&!pn.querySelector('[data-c="admEr"]'))r.querySelector('.bs').insertAdjacentHTML('beforeend',`<button class="btn" data-c="admEr">💠 +30 ${L('shards','碎片')}</button><button class="btn" data-c="admErGo">🌀 ${L('Start rift','開始裂隙')}</button><button class="btn" data-c="admErSkip">⏭ ${L('Skip rift stage','跳過裂隙階段')}</button><button class="btn" data-c="admAwkAll">✦ ${L('Awaken all','全部覺醒')}</button><button class="btn" data-c="admAwkReset">↺ ${L('Reset awakening','重設覺醒')}</button>`)}catch(e){}},40)}}
 /* hazards near the rift bosses use the right element look */
 try{Object.assign(BTH,{er_flame:'fire',er_frost:'ice',er_gale:'wind',er_storm:'storm',er_magma:'fire',er_shadow:THC.shadow?'shadow':THC.void?'void':'ghost',er_dune:'sand',er_prism:'star'})}catch(e){}
+
+/* v140: things that move stay on the platform, never in the sea */
+function erKeep(o){const rx=500,ry=330,dx=o.x-ERX,dy=o.y-ERY,k=(dx/rx)**2+(dy/ry)**2;if(k<=1)return;const f=1/Math.sqrt(k);o.x=ERX+dx*f;o.y=ERY+dy*f;
+ const nx=dx/(rx*rx),ny=dy/(ry*ry),nl=Math.hypot(nx,ny)||1,ux=nx/nl,uy=ny/nl,dot=(o.vx||0)*ux+(o.vy||0)*uy;if(dot>0){o.vx-=2*dot*ux;o.vy-=2*dot*uy}}
+setInterval(()=>{try{if(!ER)return;for(const o of ER.obj)if(o.vx!==undefined)erKeep(o);for(const m of mobs)if(m.er&&!m.dead&&!m.erb){const v={x:m.x,y:m.y,vx:m.vx||0,vy:m.vy||0};erKeep(v);m.x=v.x;m.y=v.y;if(m.vx!==undefined){m.vx=v.vx;m.vy=v.vy}}}catch(e){}},100);
+/* flying or transformed: you can move around the rift (and the Training Room), but not off the edge */
+{const _w=walk;walk=function(x,y,isP){if(isP&&(P.fly||P.form||(P.z||0)>0)){for(const I of [ERI,typeof TRI!=='undefined'?TRI:null]){if(!I)continue;const[cx,cy,rx,ry]=I.S[0],k=((x-cx)/rx)**2+((y-cy)/ry)**2;if(k<.97)return true;if(k<3)return false}}return _w.apply(this,arguments)}}
