@@ -9,10 +9,11 @@ html body #menu.cmp{gap:4px!important}html body #menu.cmp button{height:28px!imp
 html body #helpB{display:none!important}
 #bfMB{display:none;position:absolute;left:12px;bottom:76px;z-index:4;height:34px;padding:0 14px;border-radius:6px;border:2px solid #2e1c0f;background:#f2c14e;color:#2e1c0f;font:900 14px Nunito,sans-serif;cursor:pointer}
 #bfMB .dot{position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;border-radius:8px;background:#ff4b3a;color:#fff;font:900 10px Nunito,sans-serif;display:none;align-items:center;justify-content:center}
-html body.touch #bfMB{display:block}
-html body.touch #menu{display:none!important;top:auto!important;bottom:118px!important;left:12px!important;right:auto!important}
-html body.touch.bfm #menu{display:grid!important;grid-template-columns:repeat(2,118px);gap:6px!important}
-html body.touch #menu button{width:118px!important;height:30px!important;font-size:12px!important}
+html body.touch #bfMB{display:none!important}
+html body.touch #menu{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;top:7px!important;z-index:30!important;bottom:auto!important;left:190px!important;right:auto!important;max-width:calc(100vw - 330px);gap:4px!important}
+html body.touch #menu button{width:auto!important;min-width:0!important;height:28px!important;padding:0 7px!important;font-size:11px!important;gap:3px!important;flex:0 1 auto;white-space:nowrap}
+html body.touch #menu button span:first-child{font-size:11px}
+html body.touch #menu .bfb{position:absolute;top:-6px!important;right:-6px!important;transform:none!important;min-width:15px;height:15px;font-size:9px}
 body.cin #bfMB,body.cin #menu{display:none!important}
 html body #helpB{left:auto!important;right:160px!important;top:14px!important}
 #tJ,#tK{width:48px;height:48px;font-size:11px}
@@ -86,3 +87,5 @@ CMD.auraQ=k=>{const q=AURQ[k];if(!q||save.lv<q.lv)return;save.auq=save.auq||{};i
 /* admin */
 CMD.admAura=()=>{save.aura={buso:1,ken:1};store();bfBtns();notify('🧘',L('Both auras learned','兩種氣場都學會了'),'#b89aff')};
 {const _sa=showAdmin;showAdmin=function(){_sa.apply(this,arguments);setTimeout(()=>{try{if(ADM.tester||menu!=='admin')return;const r=document.getElementById('admGodR');if(r&&!pn.querySelector('[data-c="admAura"]'))r.querySelector('.bs').insertAdjacentHTML('beforeend',`<button class="btn" data-c="admAura">🧘 ${L('Learn both auras','學會兩種氣場')}</button>`)}catch(e){}},80)}}
+/* v146: the compass box moved to the top-left — tapping it lets you choose where it points again */
+cmpHit=function(x,y){if(cine||isOpen()||!gameOn||P.dead||!nextGoal())return 0;const s=typeof HUS==='number'&&HUS>0?HUS:1;x/=s;y/=s;const y0=touch?98:12;return x>=10&&x<=320&&y>=y0&&y<=y0+46};
