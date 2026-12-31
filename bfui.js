@@ -1,23 +1,39 @@
 /* Dragon Sea — v144: Blox Fruits–style layout and controls: energy, Q dash, armor aura (J), sense aura (E) */
-/* ---------- layout: menu on the left behind a ☰ button, help next to the player panel ---------- */
+/* ---------- layout (v145): a tidy column of rectangular buttons on the left, like Blox Fruits ---------- */
 {const st=document.createElement('style');st.textContent=`
-html body #menu{top:auto!important;bottom:auto!important;right:auto!important;left:12px!important;top:calc(50% - 10px)!important;transform:translateY(-50%);flex-direction:column!important;align-items:flex-start!important;display:none!important}
-html body.bfm #menu{display:flex!important;left:64px!important}
-html body #menu button{min-width:112px}
-#bfMB{position:absolute;left:12px;top:calc(50% - 10px);transform:translateY(-50%);z-index:4;width:44px;height:44px;border-radius:12px;border:2px solid #f2c14e;background:#061a29e0;color:#f2c14e;font:900 22px Nunito,sans-serif;cursor:pointer;padding:0}
+html body #menu{position:absolute!important;right:auto!important;bottom:auto!important;left:12px!important;top:var(--bfmt,150px)!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;z-index:4}
+html body #menu button{width:128px!important;min-width:0!important;height:34px!important;border-radius:6px!important;justify-content:flex-start!important;padding:0 10px!important;gap:8px!important;font:800 13px Nunito,sans-serif!important;margin:0!important;position:relative;background:#061a29e6!important;border:1.5px solid #f2c14e88!important;color:#f6ead0!important;box-shadow:none!important}
+html body #menu button:hover{border-color:#f2c14e!important;background:#0c2a40f0!important}
+html body #menu.cmp{gap:4px!important}html body #menu.cmp button{height:28px!important;font-size:12px!important}
+#menu .bfb{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:18px;height:18px;border-radius:9px;background:#ff4b3a;color:#fff;font:900 11px Nunito,sans-serif;display:none;align-items:center;justify-content:center;padding:0 4px}
+html body #helpB{display:none!important}
+#bfMB{display:none;position:absolute;left:12px;bottom:76px;z-index:4;height:34px;padding:0 14px;border-radius:6px;border:2px solid #2e1c0f;background:#f2c14e;color:#2e1c0f;font:900 14px Nunito,sans-serif;cursor:pointer}
+#bfMB .dot{position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;border-radius:8px;background:#ff4b3a;color:#fff;font:900 10px Nunito,sans-serif;display:none;align-items:center;justify-content:center}
+html body.touch #bfMB{display:block}
+html body.touch #menu{display:none!important;top:auto!important;bottom:118px!important;left:12px!important;right:auto!important}
+html body.touch.bfm #menu{display:grid!important;grid-template-columns:repeat(2,118px);gap:6px!important}
+html body.touch #menu button{width:118px!important;height:30px!important;font-size:12px!important}
 body.cin #bfMB,body.cin #menu{display:none!important}
-#bfMB .dot{position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#ff4b3a;display:none}
-html body #helpB{left:268px!important;top:58px!important}
-html body.touch #helpB{top:14px!important}
-html body.touch #menu{left:60px!important}
-html body.touch #menu button{width:42px;min-width:0}
+html body #helpB{left:auto!important;right:160px!important;top:14px!important}
 #tJ,#tK{width:48px;height:48px;font-size:11px}
 html body #tJ{right:238px;bottom:120px;border-color:#9a8aa8}html body #tK{right:200px;bottom:176px;border-color:#9fdcff}
 #tJ.on{background:#2a1a3ae0;border-color:#c8a8ff;box-shadow:0 0 10px #b89aff}#tK.on{background:#10304ae0;border-color:#bfe8ff;box-shadow:0 0 10px #9fdcff}
 `;document.head.appendChild(st)}
-{const w=document.getElementById('wrap'),b=document.createElement('button');b.id='bfMB';b.title='Menu';b.innerHTML='☰<span class="dot"></span>';b.addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('bfm');try{SFX.click()}catch(e){}});w.appendChild(b);
+function bfMenuBuild(){const m=document.getElementById('menu');if(!m||m.dataset.bf)return;m.dataset.bf=1;const by=c=>m.querySelector(`[data-c="${c}"]`);
+ const mk2=(c,ic,t)=>{let b=by(c);if(!b){b=document.createElement('button');b.dataset.c=c;b.innerHTML=`<span>${ic}</span>${t}`;m.appendChild(b)}return b};
+ const IC={inv:'🎒',stats:'📊',perks:'⭐',quests:'📜',map:'🗺️',settings:'⚙️',social:'👥',mpChat:'💬'};const lab=(b,en,zh)=>{if(!b)return;b.innerHTML=`<span>${IC[b.dataset.c]||''}</span>`+L(en,zh)};
+ lab(by('inv'),'Items','物品');lab(by('stats'),'Stats','能力值');lab(by('perks'),'Perks','天賦');lab(by('quests'),'Quests','任務');lab(by('map'),'Map','地圖');lab(by('settings'),'Settings','設定');lab(by('social'),'Friends','好友');lab(by('mpChat'),'Chat','聊天');
+ mk2('fStore','🛒',L('Shop','商店'));mk2('help','❓',L('Help','說明'));
+ for(const c of['inv','stats','perks','quests','fStore','map','social','mpChat','settings','help']){const b=by(c);if(b)m.appendChild(b)}
+ for(const c of['stats','perks']){const b=by(c);if(b&&!b.querySelector('.bfb')){const d=document.createElement('span');d.className='bfb';b.appendChild(d)}}}
+{const w=document.getElementById('wrap'),b=document.createElement('button');b.id='bfMB';b.innerHTML=L('Menu','選單')+'<span class="dot"></span>';b.addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('bfm');try{SFX.click()}catch(e){}});w.appendChild(b);
  document.getElementById('menu').addEventListener('click',()=>setTimeout(()=>document.body.classList.remove('bfm'),50))}
-setInterval(()=>{try{const d=document.querySelector('#bfMB .dot');if(d)d.style.display=(save.pts>0||(typeof perkAvail==='function'&&perkAvail()>0))?'block':'none'}catch(e){}},1000);
+setTimeout(bfMenuBuild,400);
+setInterval(()=>{try{bfMenuBuild();const m=document.getElementById('menu');if(!m)return;const pa=typeof perkAvail==='function'?perkAvail():0;
+ const sb=m.querySelector('[data-c="stats"] .bfb'),pb=m.querySelector('[data-c="perks"] .bfb');if(sb){sb.textContent=save.pts||'';sb.style.display=save.pts>0?'flex':'none'}if(pb){pb.textContent=pa||'';pb.style.display=pa>0?'flex':'none'}
+ const d=document.querySelector('#bfMB .dot');if(d){const n=(save.pts||0)+pa;d.textContent=n||'';d.style.display=n>0?'flex':'none'}
+ if(!touch){const hdr=(document.getElementById('cv')||document.querySelector('canvas')).getBoundingClientRect().top,top=hdr+Math.max(60,HUDQY+8),bottom=hdr+HUDPY-10,vis=[...m.children].filter(b=>getComputedStyle(b).display!=='none').length,need=vis*40;
+  m.classList.toggle('cmp',bottom-top<need);m.style.setProperty('--bfmt',Math.round(Math.min(top,Math.max(hdr+60,bottom-(bottom-top<need?vis*32:need))))+'px')}}catch(e){}},250);
 /* ---------- energy ---------- */
 const enMax=()=>100+Math.min(200,(save.lv|0)*2);
 P.en=enMax();let ENT=0;
@@ -50,9 +66,9 @@ CMD.kenTog=()=>{if(!save.aura||!save.aura.ken){notify('👁️',L('Learn Sense A
 {const _dm=drawMob;drawMob=function(m){const r=_dm.apply(this,arguments);try{if(P.ken&&!m.dead&&m.act!==0&&D(m.x,m.y,P.x,P.y)<520){g.save();g.globalAlpha=.55;g.strokeStyle=m.boss?'#ff4b3a':'#ff9a7a';g.lineWidth=2;g.beginPath();g.ellipse(m.x,m.y+(m.r||20)*.6,(m.r||20)*1.1,(m.r||20)*.4,0,0,6.28);g.stroke();g.restore()}}catch(e){}return r}}
 /* aura status chips beside the player panel */
 {const _h=hud;hud=function(){_h.apply(this,arguments);try{if(cine)return;let x=268,y=96;const chip=(t,c,bg)=>{g.font='800 11px Nunito,sans-serif';const w=g.measureText(t).width+16;g.fillStyle=bg;rr(x,y,w,20,10);g.fill();g.fillStyle=c;g.textAlign='left';g.fillText(t,x+8,y+14);x+=w+6};
- y=touch?44:64;if(save.aura&&save.aura.buso)chip('🛡️ '+(touch?'':'J '),P.buso?'#f6ead0':'#9a8aa8',P.buso?'rgba(60,30,90,.9)':'rgba(6,26,41,.7)');
+ if(!touch){x=HUDPX;y=HUDPY+2}else y=44;if(save.aura&&save.aura.buso)chip('🛡️ '+(touch?'':'J '),P.buso?'#f6ead0':'#9a8aa8',P.buso?'rgba(60,30,90,.9)':'rgba(6,26,41,.7)');
  if(save.aura&&save.aura.ken)chip('👁️ '+(touch?'':'E ')+(P.kenCd>0?Math.ceil(P.kenCd)+'s':(P.ken?P.kenN:kenMax())),P.ken?'#f6ead0':'#9fdcff',P.ken?'rgba(20,70,110,.9)':'rgba(6,26,41,.7)');
- if((save.ash||0)>0&&!touch){g.textAlign='left';g.font='800 12px Nunito,sans-serif';g.fillStyle='#c8b8ff';g.fillText('💠 '+save.ash,128,73)}}catch(e){}}}
+ }catch(e){}}}
 /* phone buttons for the auras */
 function bfBtns(){try{const tc=document.getElementById('tc');if(!tc)return;for(const[id,cmd,lab,key]of[['tJ','busoTog','🛡️','buso'],['tK','kenTog','👁️','ken']]){let b=document.getElementById(id);const has=save.aura&&save.aura[key];if(!b&&has){b=document.createElement('button');b.className='tb';b.id=id;b.textContent=lab;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();CMD[cmd]()});tc.appendChild(b)}if(b){b.style.display=has?'':'none';b.classList.toggle('on',key==='buso'?!!P.buso:!!P.ken)}}}catch(e){}}
 setTimeout(bfBtns,2500);setInterval(bfBtns,1500);
