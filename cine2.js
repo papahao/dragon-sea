@@ -55,7 +55,7 @@ function cnCard(title,sub,col,t,t0,t1){if(t<t0||t>t1)return;const a=Math.min(1,(
  if(sub){g.save();g.globalAlpha=a*Math.min(1,(t-t0-.15)*4);g.font='700 14px Nunito,sans-serif';g.textAlign='center';g.fillStyle='#f6ead0';g.letterSpacing='3px';g.fillText(sub.toUpperCase(),W/2,y+big*.85);g.restore()}}
 function cnBars(c,hk){const t=c.t,dur=c.dur||3,e=cnEase(Math.min(t*2.2,(dur-t)*2.2)),bh=H*(hk||.11)*e;g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh);g.fillStyle=cnCol(c);g.globalAlpha=.6*e;g.fillRect(0,bh-1,W,1);g.fillRect(0,H-bh,W,1);g.globalAlpha=1}
 /* the regular fruit ultimate gets the new card */
-{const _du=drawUltCine;drawUltCine=function(){if(!CN.on)return _du.apply(this,arguments);const c=cine,t=c.t,it=ITEMS[c.id]||{},col=cnCol(c);cnBars(c,.12);
+{const _du=drawUltCine;drawUltCine=function(){if(!CN.on||!cine||cine.kind!=='volcano')return _du.apply(this,arguments);const c=cine,t=c.t,it=ITEMS[c.id]||{},col=cnCol(c);cnBars(c,.12);
  const nm=(c.s&&c.s.n)||'ULTIMATE',fn=it.name||'';cnCard(nm.toUpperCase(),fn+' · '+L('Ultimate','終極技'),col,t,.45,1.75)}}
 /* after the cutscene's own drawing: bars, title cards, impacts, bloom, grain */
 {const _dc=drawCine;drawCine=function(){const c=cine;if(!c||c.live){_dc.apply(this,arguments);if(CN.on)try{cnPost()}catch(e){}return}
