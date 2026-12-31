@@ -40,7 +40,8 @@ let ER=null;
 const AWC=[2,3,4,5,6];
 function awkSlots(id){const it=ITEMS[id];if(!it)return 0;return it.sk.length+(typeof FLY==='object'&&FLY[id]?1:0)}
 function awkArr(id){save.awk2=save.awk2||{};const n=awkSlots(id);let a=save.awk2[id];if(!Array.isArray(a))a=save.awk2[id]=[];while(a.length<n)a.push(0);return a}
-const awkHas=(id,i)=>isEF(id)&&!!awkArr(id)[i];
+const awkOwn=(id,i)=>isEF(id)&&!!awkArr(id)[i];
+const awkHas=(id,i)=>awkOwn(id,i)&&!(save.awkOff&&save.awkOff[id]&&save.awkOff[id][i]);
 const eawkN=id=>isEF(id)?awkArr(id).filter(Boolean).length:0;
 const awkFull=id=>isEF(id)&&eawkN(id)>=awkSlots(id);
 function awkSlotName(id,i){const it=ITEMS[id];if(i<it.sk.length)return it.sk[i].n;return(FLY[id]&&FLY[id].n)||L('Flight','飛行')}
