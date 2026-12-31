@@ -55,7 +55,7 @@ const kenMax=()=>3+Math.floor((save.lv|0)/25);
 CMD.kenTog=()=>{if(!save.aura||!save.aura.ken){notify('👁️',L('Learn Sense Aura from the Aura Master on Mistwood Isle','到迷霧島向氣場大師學習感知氣場'),'#9fdcff');return}if(P.kenCd>0){text(P.x,P.y-60,L('Sense Aura recharging','感知氣場充能中')+` ${Math.ceil(P.kenCd)}s`,'#9fdcff',13);return}P.ken=!P.ken;if(P.ken){P.kenN=P.kenN>0?P.kenN:kenMax();ring(P.x,P.y,140,'#bfe8ff',.5);try{SFX.magic()}catch(e){}text(P.x,P.y-60,L('Sense Aura ON','感知氣場 開'),'#bfe8ff',14)}bfBtns()};
 {const _a=doAct;doAct=function(){if(!P.near&&!P.sail&&save.aura&&save.aura.ken&&!isOpen())return CMD.kenTog();return _a.apply(this,arguments)}}
 {const _h=hurtP;hurtP=function(d,eff,soft){if(P.dead||P.di>0||cine||ADM.god)return _h.apply(this,arguments);
- if(!soft&&P.ken&&P.kenN>0&&!(P.inv>0)){P.kenN--;P.inv=.35;text(P.x,P.y-50,L('Dodged!','閃開了！'),'#bfe8ff',15);burst(P.x,P.y,'#bfe8ff',10,.8);AWV&&awV({k:'phantom',x:P.x+R(-20,20),y:P.y+R(-10,10),dur:.35});if(P.kenN<=0){P.ken=0;P.kenCd=14;text(P.x,P.y-74,L('Sense Aura used up','感知氣場用完了'),'#9fdcff',12);bfBtns()}return}
+ if(!soft&&P.ken&&P.kenN>0&&!(P.inv>0)){P.kenN--;P.inv=.35;text(P.x,P.y-50,L('Dodged!','閃開了！'),'#bfe8ff',15);burst(P.x,P.y,'#bfe8ff',10,.8);P.dg={t:.24,a:(P.face||0)+(Math.random()<.5?1:-1)*Math.PI/2,w:Math.random()<.5?1:-1};if(P.kenN<=0){P.ken=0;P.kenCd=14;text(P.x,P.y-74,L('Sense Aura used up','感知氣場用完了'),'#9fdcff',12);bfBtns()}return}
  if(P.buso&&!soft)d*=.82;return _h.call(this,d,eff,soft)}}
 {const _u=update;update=function(dt){_u(dt);try{if(P.kenCd>0){P.kenCd-=dt;if(P.kenCd<=0){P.kenCd=0;P.kenN=kenMax();bfBtns()}}}catch(e){}}}
 {const _dd=dealDmg;dealDmg=function(m,dmg,a,kb,eff,src){if(P.buso&&src&&!src.ghost&&!src.remote&&m&&!m.isP)dmg*=1.18;return _dd.call(this,m,dmg,a,kb,eff,src)}}
@@ -89,3 +89,7 @@ CMD.admAura=()=>{save.aura={buso:1,ken:1};store();bfBtns();notify('🧘',L('Both
 {const _sa=showAdmin;showAdmin=function(){_sa.apply(this,arguments);setTimeout(()=>{try{if(ADM.tester||menu!=='admin')return;const r=document.getElementById('admGodR');if(r&&!pn.querySelector('[data-c="admAura"]'))r.querySelector('.bs').insertAdjacentHTML('beforeend',`<button class="btn" data-c="admAura">🧘 ${L('Learn both auras','學會兩種氣場')}</button>`)}catch(e){}},80)}}
 /* v146: the compass box moved to the top-left — tapping it lets you choose where it points again */
 cmpHit=function(x,y){if(cine||isOpen()||!gameOn||P.dead||!nextGoal())return 0;const s=typeof HUS==='number'&&HUS>0?HUS:1;x/=s;y/=s;const y0=touch?98:12;return x>=10&&x<=320&&y>=y0&&y<=y0+46};
+
+/* v147: a dodge is a quick side-step of your own character, not a shadow */
+{const _u=update;update=function(dt){_u(dt);try{const d=P.dg;if(d){const k=d.t/.24,sp=520*Math.sin(k*Math.PI)+60;mv(P,Math.cos(d.a)*sp*dt,Math.sin(d.a)*sp*dt,1);d.t-=dt;if(d.t<=0)P.dg=null}}catch(e){P.dg=null}}}
+{const _pb=drawPBody;drawPBody=function(x,y,z){const d=P.dg;if(!d||P.sail)return _pb.apply(this,arguments);const k=1-d.t/.24;g.save();g.translate(x,y);g.rotate(Math.sin(k*Math.PI)*.35*d.w*(Math.cos(d.a)>=0?1:-1));g.translate(-x,-y);try{return _pb.apply(this,arguments)}finally{g.restore()}}}
