@@ -40,3 +40,8 @@ html body.touch #menu{gap:5px!important}
 `;document.head.appendChild(st)}
 /* v151: hide the menu buttons and emoji button during cutscenes */
 {const st=document.createElement('style');st.textContent=`html body.cin #menu,html body.cin #emoB,html body.cin #pvpB{display:none!important}`;document.head.appendChild(st)}
+/* v154: computer menu buttons a bit smaller, in 2 columns */
+{const st=document.createElement('style');st.textContent=`
+html body:not(.touch) #menu{display:grid!important;grid-template-columns:repeat(2,124px)!important;grid-auto-rows:auto!important;gap:6px!important;flex-direction:unset!important}
+html body:not(.touch) #menu > button{width:124px!important;height:36px!important;font-size:13px!important;padding:0 9px!important;gap:7px!important}
+html body:not(.touch) #menu.cmp > button{height:30px!important;font-size:12px!important}`;document.head.appendChild(st)}
