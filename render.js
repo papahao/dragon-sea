@@ -316,14 +316,14 @@ function drawCine(){if(!cine)return;if(cine.k==='ult'){if(cine.kind==='supernova
   label(W/2+(1-a)*-60,y,cine.title.toUpperCase(),'#f2c14e',W<600?30:46,"'Pirata One',serif",400);label(W/2,y+20,cine.sub,'#f6ead0',14);g.globalAlpha=1}}
 
 /* v145: Blox Fruits–style player panel at the bottom left (computer) */
-function hudPanelPC(){const Lx=typeof L==='function'?L:(a)=>a,w=300,h=78,x=12,y=H-h-12,mh=maxHp();
+function hudPanelPC(){const Lx=typeof L==='function'?L:(a)=>a,w=380,h=104,x=12,y=H-h-12,mh=maxHp();
  g.fillStyle='rgba(6,26,41,.86)';rr(x,y,w,h,10);g.fill();g.strokeStyle='#f2c14e55';g.lineWidth=1.5;g.stroke();
- g.textAlign='left';g.font='900 15px Nunito,sans-serif';g.fillStyle='#f2c14e';g.fillText(`${Lx('Lv.','等級')} ${save.lv}${save.lv>=LVCAP?' MAX':''}`,x+10,y+19);
- const xf=save.lv>=LVCAP?1:Math.min(1,save.xp/need(save.lv));g.fillStyle='rgba(0,0,0,.5)';rr(x+92,y+11,w-102,6,3);g.fill();g.fillStyle='#f2c14e';rr(x+92,y+11,(w-102)*xf,6,3);g.fill();
- bar(x+10,y+27,w-20,20,P.hp/mh,P.hp/mh<.3?'#ff4b3a':'#3fcf5a');g.textAlign='center';g.font='800 12px Nunito,sans-serif';g.fillStyle='#fff';g.fillText(`${Math.ceil(P.hp)} / ${mh}`,x+w/2,y+41.5);
- if(typeof enMax==='function'){const em=enMax();bar(x+10,y+52,w-20,14,Math.max(0,P.en||0)/em,(P.enLow>0&&Math.sin(T*30)>0)?'#ff6b5b':'#3aa8ff');g.font='800 10px Nunito,sans-serif';g.fillStyle='#fff';g.fillText(`${Math.floor(P.en||0)} / ${em}`,x+w/2,y+63)}
+ g.textAlign='left';g.font='900 20px Nunito,sans-serif';g.fillStyle='#f2c14e';g.fillText(`${Lx('Lv.','等級')} ${save.lv}${save.lv>=LVCAP?' MAX':''}`,x+12,y+25);
+ const xf=save.lv>=LVCAP?1:Math.min(1,save.xp/need(save.lv));g.fillStyle='rgba(0,0,0,.5)';rr(x+118,y+13,w-130,9,4);g.fill();g.fillStyle='#f2c14e';rr(x+118,y+13,(w-130)*xf,9,4);g.fill();
+ bar(x+12,y+35,w-24,28,P.hp/mh,P.hp/mh<.3?'#ff4b3a':'#3fcf5a');g.textAlign='center';g.font='900 16px Nunito,sans-serif';g.fillStyle='#fff';g.fillText(`${Math.ceil(P.hp)} / ${mh}`,x+w/2,y+55);
+ if(typeof enMax==='function'){const em=enMax();bar(x+12,y+70,w-24,20,Math.max(0,P.en||0)/em,(P.enLow>0&&Math.sin(T*30)>0)?'#ff6b5b':'#3aa8ff');g.font='800 13px Nunito,sans-serif';g.fillStyle='#fff';g.fillText(`${Math.floor(P.en||0)} / ${em}`,x+w/2,y+85)}
  /* money, shards, potions and combat state just above the panel */
- let rx=x,ry=y-30;const pill=(draw,wd)=>{g.fillStyle='rgba(6,26,41,.82)';rr(rx,ry,wd,24,12);g.fill();draw(rx);rx+=wd+6};
+ let rx=x,ry=y-32;const pill=(draw,wd)=>{g.fillStyle='rgba(6,26,41,.82)';rr(rx,ry,wd,24,12);g.fill();draw(rx);rx+=wd+6};
  g.font='800 13px Nunito,sans-serif';const ct=save.coins.toLocaleString();pill(px=>{C(px+13,ry+12,7,'#f2c14e');C(px+13,ry+12,3.5,'#c9932a');g.textAlign='left';g.fillStyle='#f6ead0';g.fillText(ct,px+25,ry+17)},g.measureText(ct).width+34);
  if((save.ash||0)>0){const t='💠 '+save.ash;pill(px=>{g.textAlign='left';g.fillStyle='#c8b8ff';g.fillText(t,px+9,ry+17)},g.measureText(t).width+18)}
  {const pc=typeof potSel==='function'?POTS[potSel()]:null,t='× '+(pc?potCount():save.pot);pill(px=>{g.fillStyle=pc?pc.col:'#e0413a';rr(px+8,ry+7,10,12,3);g.fill();g.fillStyle='#f6ead0';g.fillRect(px+10,ry+3,6,4);g.textAlign='left';g.fillText(t,px+23,ry+17)},g.measureText(t).width+32)}
