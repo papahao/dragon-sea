@@ -33,7 +33,7 @@ setTimeout(bfMenuBuild,400);
 setInterval(()=>{try{bfMenuBuild();const m=document.getElementById('menu');if(!m)return;const pa=typeof perkAvail==='function'?perkAvail():0;
  const sb=m.querySelector('[data-c="stats"] .bfb'),pb=m.querySelector('[data-c="perks"] .bfb');if(sb){sb.textContent=save.pts||'';sb.style.display=save.pts>0?'flex':'none'}if(pb){pb.textContent=pa||'';pb.style.display=pa>0?'flex':'none'}
  const d=document.querySelector('#bfMB .dot');if(d){const n=(save.pts||0)+pa;d.textContent=n||'';d.style.display=n>0?'flex':'none'}
- if(!touch){const hdr=(document.getElementById('cv')||document.querySelector('canvas')).getBoundingClientRect().top,top=hdr+Math.max(60,HUDQY+8),bottom=hdr+HUDPY-10,vis=[...m.children].filter(b=>getComputedStyle(b).display!=='none').length,need=Math.ceil(vis/2)*42;
+ if(!touch){const hdr=(document.getElementById('cv')||document.querySelector('canvas')).getBoundingClientRect().top,top=hdr+Math.max(60,HUDQY+8),bottom=hdr+HUDPY-(document.body.classList.contains('mp')?42:10),vis=[...m.children].filter(b=>getComputedStyle(b).display!=='none').length,need=Math.ceil(vis/2)*42;
   m.classList.toggle('cmp',bottom-top<need);m.style.setProperty('--bfmt',Math.round(Math.min(top,Math.max(hdr+60,bottom-(bottom-top<need?Math.ceil(vis/2)*36:need))))+'px')}}catch(e){}},250);
 /* ---------- energy ---------- */
 const enMax=()=>100+Math.min(200,(save.lv|0)*2);

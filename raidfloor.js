@@ -45,3 +45,6 @@ html body.touch #menu{gap:5px!important}
 html body:not(.touch) #menu{display:grid!important;grid-template-columns:repeat(2,124px)!important;grid-auto-rows:auto!important;gap:6px!important;flex-direction:unset!important}
 html body:not(.touch) #menu > button{width:124px!important;height:36px!important;font-size:13px!important;padding:0 9px!important;gap:7px!important}
 html body:not(.touch) #menu.cmp > button{height:30px!important;font-size:12px!important}`;document.head.appendChild(st)}
+/* v154: PvP button sits just above the coins row on computer, never on top of it */
+setInterval(()=>{const b=document.getElementById('pvpB');if(!b||typeof touch==='undefined'||touch)return;const w=document.getElementById('wrap'),cv=document.getElementById('cv');if(!w||!cv||!HUDPY)return;
+ const off=cv.getBoundingClientRect().top-w.getBoundingClientRect().top;b.style.bottom='auto';b.style.left='12px';b.style.top=Math.round(off+HUDPY-32)+'px'},250);
