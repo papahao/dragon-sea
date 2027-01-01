@@ -48,3 +48,8 @@ html body:not(.touch) #menu.cmp > button{height:30px!important;font-size:12px!im
 /* v154: PvP button sits just above the coins row on computer, never on top of it */
 setInterval(()=>{const b=document.getElementById('pvpB');if(!b||typeof touch==='undefined'||touch)return;const w=document.getElementById('wrap'),cv=document.getElementById('cv');if(!w||!cv||!HUDPY)return;
  const off=cv.getBoundingClientRect().top-w.getBoundingClientRect().top;b.style.bottom='auto';b.style.left='12px';b.style.top=Math.round(off+HUDPY-32)+'px'},250);
+/* v156: computer emote button sits right of the health panel (not inside the menu), shows its key G */
+setInterval(()=>{const b=document.getElementById('emoB');if(!b||typeof touch==='undefined'||touch)return;const cv=document.getElementById('cv');if(!cv||!HUDPY)return;
+ const r=cv.getBoundingClientRect(),s=typeof HUS==='number'&&HUS>0?HUS:1;
+ b.style.setProperty('left',Math.round(r.left+(12+380+10)*s)+'px','important');b.style.setProperty('top',Math.round(r.top+(HUDPY+32)*s)+'px','important');
+ b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important');if(b.textContent!=='😀 G')b.textContent='😀 G'},250);
