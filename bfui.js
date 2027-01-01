@@ -24,8 +24,8 @@ function bfMenuBuild(){const m=document.getElementById('menu');if(!m||m.dataset.
  const mk2=(c,ic,t)=>{let b=by(c);if(!b){b=document.createElement('button');b.dataset.c=c;b.innerHTML=`<span>${ic}</span>${t}`;m.appendChild(b)}return b};
  const IC={inv:'🎒',stats:'📊',perks:'⭐',quests:'📜',map:'🗺️',settings:'⚙️',social:'👥',mpChat:'💬'};const lab=(b,en,zh)=>{if(!b)return;b.innerHTML=`<span>${IC[b.dataset.c]||''}</span>`+L(en,zh)};
  lab(by('inv'),'Items','物品');lab(by('stats'),'Stats','能力值');lab(by('perks'),'Perks','天賦');lab(by('quests'),'Quests','任務');lab(by('map'),'Map','地圖');lab(by('settings'),'Settings','設定');lab(by('social'),'Friends','好友');lab(by('mpChat'),'Chat','聊天');
- mk2('fStore','🛒',L('Shop','商店'));mk2('help','❓',L('Help','說明'));
- for(const c of['inv','stats','perks','quests','fStore','map','social','mpChat','settings','help']){const b=by(c);if(b)m.appendChild(b)}
+ mk2('shopOpen','🛒',L('Shop','商店'));mk2('help','❓',L('Help','說明'));
+ for(const c of['inv','stats','perks','quests','shopOpen','map','social','mpChat','settings','help']){const b=by(c);if(b)m.appendChild(b)}
  for(const c of['stats','perks']){const b=by(c);if(b&&!b.querySelector('.bfb')){const d=document.createElement('span');d.className='bfb';b.appendChild(d)}}}
 {const w=document.getElementById('wrap'),b=document.createElement('button');b.id='bfMB';b.innerHTML=L('Menu','選單')+'<span class="dot"></span>';b.addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('bfm');try{SFX.click()}catch(e){}});w.appendChild(b);
  document.getElementById('menu').addEventListener('click',()=>setTimeout(()=>document.body.classList.remove('bfm'),50))}

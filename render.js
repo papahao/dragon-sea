@@ -48,7 +48,7 @@ function drawNpc(n){if(!vis(n.x,n.y)||n.id===duelNpc)return;const x=n.x,y=n.y,b=
   const rdy=Date.now()>=(save.gachaAt||0);if(D(P.x,P.y,x,y)<380){label(x,y-80,n.n,'#e8ddff',12);label(x,y-96+Math.sin(T*4)*2,rdy?'Spin ready!':'Cooling down',rdy?'#ffd23a':'#cfd6dc',11)}return}
  if(n.shop||n.fruitshop){g.fillStyle='#7a4a26';g.fillRect(x-36,y+2,72,20);for(let i=0;i<4;i++){g.fillStyle=i%2?'#f6ead0':(n.fruitshop?'#8a4fbf':'#e0413a');g.fillRect(x-40+i*20,y-50,20,14)}g.fillStyle='#4a2a14';g.fillRect(x-38,y-36,3,40);g.fillRect(x+35,y-36,3,40);
   if(n.fruitshop){C(x-16,y+8,6,'#ff6a2b');C(x,y+8,6,'#9be15d');C(x+16,y+8,6,'#c99bff')}}
- C(x,y-2+b,12,n.col);C(x,y-17+b,9,'#e8b88a');E(x,y-23+b,10,4,'#3a2a1a');if(n.trainer){g.fillStyle='#f6ead0';g.fillRect(x-12,y-2+b,24,3)}
+ if(typeof npcBody==='function')npcBody(n,x,y+b);else{C(x,y-2+b,12,n.col);C(x,y-17+b,9,'#e8b88a');E(x,y-23+b,10,4,'#3a2a1a')}if(n.trainer){g.fillStyle='#f6ead0';g.fillRect(x-12,y-2+b,24,3)}
  const qs=Q.filter(q=>q.g===n.id),av=qs.some(q=>qStatus(q)==='avail'),del=Q.some(q=>q.ty==='deliver'&&q.t===n.id&&save.q[q.id]==='act');
  if(av||del)label(x,y-40+Math.sin(T*4)*3,del?'?':'!','#ffd23a',22);
  if(D(P.x,P.y,x,y)<380)label(x,y-(av||del?62:40),n.n,'#f6ead0',12)}
@@ -283,7 +283,7 @@ function hud(){g.textAlign='left';const sm=W<640;const cH=cine?0:compass(sm);
  g.save();g.translate(mx,my);g.rotate(P.sail?boat.a:P.face);g.fillStyle='#fff';g.beginPath();g.moveTo(7,0);g.lineTo(-5,-5);g.lineTo(-5,5);g.fill();g.restore();
  const here=landAt(P.x,P.y);label(mx,my+mr+16,here?here.name:P.sail?'Open sea':'',  '#f6ead0',12);
  // hotbar
- if(!P.sail||['gun','fruit'].includes(SLOTS[save.slot])){const n=4,sz=sm?38:46,gap=8,tw=n*sz+(n-1)*gap,hx=touch?14:(W-tw)/2,hy=touch?H-sz-14:H-sz-14;HBR={hx,hy,sz,gap,on:(!touch||W>500),k:typeof HUS!=="undefined"&&HUS||1};
+ if(!P.sail||['gun','fruit'].includes(SLOTS[save.slot])){const n=4,sz=sm?46:56,gap=8,tw=n*sz+(n-1)*gap,hx=touch?14:(W-tw)/2,hy=touch?H-sz-14:H-sz-14;HBR={hx,hy,sz,gap,on:(!touch||W>500),k:typeof HUS!=="undefined"&&HUS||1};
   if(!touch||W>500)for(let i=0;i<4;i++){const x=hx+i*(sz+gap),id=save.eq[SLOTS[i]];g.fillStyle=i===save.slot?'rgba(242,193,78,.95)':'rgba(6,26,41,.8)';rr(x,hy,sz,sz,10);g.fill();
    if(id)iconAt(x+sz/2,hy+sz/2,sz*.36,id);else{g.fillStyle='#ffffff44';g.font='800 10px Nunito,sans-serif';g.textAlign='center';g.fillText('empty',x+sz/2,hy+sz/2+4)}
    if(!touch){label(x+8,hy+12,String(i+1),'#fff',11);label(x+sz/2,hy-6,(typeof L==='function'?({style:L('Melee','近戰'),fruit:L('Fruit','果實'),sword:L('Sword','劍'),gun:L('Gun','槍')}):{style:'Melee',fruit:'Fruit',sword:'Sword',gun:'Gun'})[SLOTS[i]],i===save.slot?'#f2c14e':'#cfd6dc',9)}}

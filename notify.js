@@ -35,7 +35,7 @@ function pollNotify(){if(!save)return;if(ntCoins===null){ntCoins=save.coins;ntPo
 function drawMastBar(cx,y,id,w){const it=ITEMS[id],ms=Math.min(100,save.mast[id]||0),c=RAR[it.rar].c,h=12;
  g.fillStyle='rgba(6,26,41,.85)';rr(cx-w/2,y,w,h+16,8);g.fill();g.fillStyle='#0008';rr(cx-w/2+6,y+18,w-12,6,3);g.fill();g.fillStyle=c;rr(cx-w/2+6,y+18,(w-12)*ms/100,6,3);g.fill();
  const nx=it.sk.find(s=>s.m>ms);g.font='800 11px Nunito,sans-serif';g.textAlign='center';g.fillStyle='#f6ead0';g.fillText(w<300?`${it.name} · ${typeof L==='function'?L('Mastery','熟練度'):'Mastery'} ${Math.floor(ms)}/100${ms>=100?' · MAX':''}`:`${it.name} · Mastery ${Math.floor(ms)} / 100${nx?`  ·  next move at ${nx.m}`:ms>=100?'  ·  MAX':''}`,cx,y+13);g.textAlign='left'}
-{const _h27=hud;hud=function(){_h27();if(cine)return;const id=curItem();if(id&&touch){const sm=W<640,sz=sm?38:46,tw=4*sz+24,hy=H-sz-14;drawMastBar(14+tw/2,hy-34,id,Math.max(tw,200))}drawNotify()}}
+{const _h27=hud;hud=function(){_h27();if(cine)return;const id=curItem();if(id&&touch){const sm=W<640,sz=sm?46:56,tw=4*sz+24,hy=H-sz-14;drawMastBar(14+tw/2,hy-46,id,Math.max(tw,230))}drawNotify()}}
 
 /* ---------- dragon scales & gacha luck ---------- */
 const SCALE_NEED=15,weekNo=()=>Math.floor((Date.now()+8*3600000-4*86400000)/(7*86400000));
