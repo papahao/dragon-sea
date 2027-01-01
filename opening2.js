@@ -7,7 +7,7 @@ const OPS=[ /* [start, end] of each scene */
 upOpening=function(dt){const c=cine,t=c.t/OPK;
  for(const[bt,f]of[[.2,()=>tone(110,2,'sine',.05,20)],...OPS.slice(1).map(s=>[s[0],()=>{tone(523,.18,'triangle',.05);tone(784,.25,'triangle',.04,0,.08)}]),[3.2,()=>{try{SFX.thud()}catch(e){}}],[3.7,()=>{try{SFX.thud()}catch(e){}}],[5.1,()=>{try{SFX.boom()}catch(e){}}],[11.2,()=>{try{SFX.lvl()}catch(e){}}],[14.5,()=>{tone(392,.3,'triangle',.05);tone(523,.3,'triangle',.05,0,.12);tone(659,.5,'triangle',.05,0,.24)}]])if(at2(c,bt*OPK))f();
  for(const p of INP){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}INP=INP.filter(p=>p.l>0);
- if(t>=c.dur){cine=null;P.di=.5;opSkipShow(0);document.body.classList.remove('cin');if(c.ft)showTitle();else{fade=1;setTimeout(()=>banner(L('Palm Cove','棕櫚灣'),L('Talk to Old Fisher Tam by the dock — he has a job for you','去碼頭找老漁夫譚——他有工作要給你')),600)}}};
+ if(c.t>=c.dur){cine=null;P.di=.5;opSkipShow(0);document.body.classList.remove('cin');if(c.ft)showTitle();else{fade=1;setTimeout(()=>banner(L('Palm Cove','棕櫚灣'),L('Talk to Old Fisher Tam by the dock — he has a job for you','去碼頭找老漁夫譚——他有工作要給你')),600)}}};
 function opKey(x,y,k,on,w){w=w||34;g.fillStyle=on?'#f2c14e':'rgba(246,234,208,.12)';rr(x-w/2,y-17,w,34,7);g.fill();g.strokeStyle=on?'#fff6d0':'rgba(246,234,208,.5)';g.lineWidth=2;g.stroke();g.fillStyle=on?'#2e1c0f':'#f6ead0';g.font=`900 ${k.length>2?12:16}px Nunito,sans-serif`;g.textAlign='center';g.fillText(k,x,y+6)}
 function opTitle(n,t0,t1,txt,sub){const t=cine.t/OPK;if(t<t0||t>t1)return;const a=Math.min(1,(t-t0)*OPK*1.8,(t1-t)*OPK*2.5),S=Math.min(W,H)/600;g.globalAlpha=a;
  g.fillStyle='#f2c14e';g.font=`900 ${Math.max(11,13*S)}px Nunito,sans-serif`;g.textAlign='center';g.fillText(L('HOW TO PLAY','玩法')+`  ·  ${n}/6`,W/2,H*.14);

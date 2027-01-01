@@ -24,3 +24,19 @@ function rfPat(th,col){const k=th+col;if(RFP[k])return RFP[k];const s=160,t=docu
 /* nobody gets past it */
 {const _w=walk;walk=function(x,y,isP){const c=rfCtx();if(c){const e=rfEll(c.I),k=((x-e.x)/(e.rx*.95))**2+((y-e.y)/(e.ry*.95))**2;if(k>1)return false;if(isP&&(P.fly||P.form||(P.z||0)>0))return true}return _w.apply(this,arguments)}}
 {const _u=update;update=function(dt){_u(dt);try{const c=rfCtx();if(!c)return;const e=rfEll(c.I);const keep=(o,f)=>{const k=((o.x-e.x)/(e.rx*f))**2+((o.y-e.y)/(e.ry*f))**2;if(k>1){const s=1/Math.sqrt(k);o.x=e.x+(o.x-e.x)*s;o.y=e.y+(o.y-e.y)*s}};keep(P,.95);for(const m of mobs)if(!m.dead&&!m.pvpx&&D(m.x,m.y,e.x,e.y)<Math.max(e.rx,e.ry)*1.6)keep(m,.93)}catch(e){}}}
+/* v150: bigger buttons and a bigger Bag grid */
+{const st=document.createElement('style');st.textContent=`
+html body:not(.touch) #menu > button{width:156px!important;height:42px!important;font-size:15px!important;padding:0 12px!important;gap:10px!important}
+html body:not(.touch) #menu{gap:8px!important}
+html body:not(.touch) #menu.cmp > button{height:34px!important;font-size:14px!important}
+html body.touch #menu > button{width:108px!important;height:32px!important;font-size:13px!important;padding:0 8px!important}
+html body.touch #menu > button > span{font-size:14px!important}
+html body.touch #menu{gap:5px!important}
+.bfgrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important;gap:10px!important}
+.bft{height:122px!important;font-size:13px!important}.bft b{font-size:13px!important}.bft .bt{font-size:11px!important}
+.bft .ic{width:60px!important;height:60px!important}
+.bfsub .btn{padding:7px 13px!important;font-size:14px!important}
+@media (max-width:720px),(max-height:460px){.bfgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important}.bft{height:100px!important}.bft .ic{width:48px!important;height:48px!important}}
+`;document.head.appendChild(st)}
+/* v151: hide the menu buttons and emoji button during cutscenes */
+{const st=document.createElement('style');st.textContent=`html body.cin #menu,html body.cin #emoB,html body.cin #pvpB{display:none!important}`;document.head.appendChild(st)}
