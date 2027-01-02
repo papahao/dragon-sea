@@ -24,33 +24,45 @@ drawMastBar=function(cx,y,id,w){const it=ITEMS[id];if(!it)return;const ms=Math.m
  g.fillStyle='rgba(6,26,41,.88)';rr(cx-w/2,y-4,w,34,8);g.fill();g.strokeStyle='rgba(242,193,78,.3)';g.lineWidth=1;g.stroke();g.fillStyle='#0008';rr(cx-w/2+8,y+18,w-16,8,4);g.fill();g.fillStyle=c;rr(cx-w/2+8,y+18,(w-16)*ms/100,8,4);g.fill();
  g.font='800 13px Nunito,sans-serif';g.textAlign='center';g.fillStyle='#f6ead0';let t=`${it.name} · ${Lx('Mastery','熟練度')} ${Math.floor(ms)}/100${ms>=100?' · MAX':''}`;while(t.length>6&&g.measureText(t).width>w-16)t=t.slice(0,-2);g.fillText(t,cx,y+12);g.textAlign='left'};
 /* ---------- picked-up fruits go into a 5th slot next to the hotbar ---------- */
-let HELD=null;
-function heldObj(){if(!save.hand||!ITEMS[save.hand])return null;if(!HELD||HELD.id!==save.hand)HELD={k:'fruit',id:save.hand,x:P.x,y:P.y,cool:9e9,held:1};return HELD}
+/* ---------- fruits in hand: up to 3 picked-up fruits, slots 5 6 7 ---------- */
+const HCAP=3;
+function hands(){if(!Array.isArray(save.hands))save.hands=[];if(save.hand){if(ITEMS[save.hand]&&save.hands.length<HCAP)save.hands.push(save.hand);save.hand=null}
+ save.hands=save.hands.filter(id=>ITEMS[id]).slice(0,HCAP);return save.hands}
+function heldObj(i){const h=hands();if(!h[i])return null;return{k:'fruit',id:h[i],x:P.x,y:P.y,cool:9e9,held:1,hi:i}}
+let HFULLT=0;
 {const _ff=foundFruit;foundFruit=function(p){if(!p||!ITEMS[p.id]||p.held||FH_OPEN)return _ff.apply(this,arguments);
+ const h=hands();
+ /* hands full: leave it on the ground */
+ if(h.length>=HCAP){p.cool=3;if(T-HFULLT>2.5){HFULLT=T;notify('✋',L('Your hands are full — eat, store or drop a fruit first','手上已滿——先吃掉、收藏或丟掉一顆果實'),'#ff8a7a');try{SFX.click()}catch(e){}}return}
  /* put it in your hand: removes it from the ground the normal way */
- const prev=save.hand;curFruit=p;const i=pickups.indexOf(p);if(i>=0)pickups.splice(i,1);try{fruitDone(0)}catch(e){}curFruit=null;
- if(prev&&ITEMS[prev]){if(save.stored.length<storeCap()){save.stored.push(prev);notify('🎒',L(`${ITEMS[prev].name} went to your Items`,`${ITEMS[prev].name} 放進物品了`),'#cfd6dc')}else{pickups.push({k:'fruit',id:prev,x:P.x+24,y:P.y+20,cool:3});notify('🍎',L('Your storage is full — dropped the old fruit','收藏已滿——舊的果實掉在地上'),'#ff8a7a')}}
- save.hand=p.id;HELD=null;store();const it=ITEMS[p.id];notify('🍎',L(`Picked up ${it.name} — press 5 to eat or store it`,`撿到 ${it.name}——按 5 吃掉或收藏`).replace('press 5',touch?'tap its slot':'press 5').replace('按 5',touch?'點它的格子':'按 5'),(RAR[it.rar]||{}).c);
- banner('🍎 '+it.name,touch?L('Tap the glowing slot next to your hotbar','點快捷列旁邊發光的格子'):L('Press 5 (or click the glowing slot) to eat or store it','按 5（或點發光的格子）來吃掉或收藏'));try{SFX.pickup()}catch(e){}}}
+ curFruit=p;const i=pickups.indexOf(p);if(i>=0)pickups.splice(i,1);try{fruitDone(0)}catch(e){}curFruit=null;
+ h.push(p.id);store();const it=ITEMS[p.id],key=String(4+h.length);
+ notify('🍎',(touch?L(`Picked up ${it.name} — tap its slot`,`撿到 ${it.name}——點它的格子`):L(`Picked up ${it.name} — press ${key} to eat or store it`,`撿到 ${it.name}——按 ${key} 吃掉或收藏`))+` (${h.length}/${HCAP})`,(RAR[it.rar]||{}).c);
+ banner('🍎 '+it.name,(touch?L('Tap the glowing slot next to your hotbar','點快捷列旁邊發光的格子'):L(`Press ${key} (or click the glowing slot) to eat or store it`,`按 ${key}（或點發光的格子）來吃掉或收藏`))+` · ${L('Hands','手上')} ${h.length}/${HCAP}`);try{SFX.pickup()}catch(e){}}}
 let FH_OPEN=0;
-function heldOpen(){const p=heldObj();if(!p)return;if(isOpen()&&menu==='fruit'){CMD.close();return}FH_OPEN=1;const c=P.combatT;P.combatT=0;try{foundFruit(p)}finally{FH_OPEN=0;P.combatT=Math.max(P.combatT,c)}}
+function heldOpen(i){i=i||0;const p=heldObj(i);if(!p)return;if(isOpen()&&menu==='fruit'){CMD.close();return}FH_OPEN=1;const c=P.combatT;P.combatT=0;try{foundFruit(p)}finally{FH_OPEN=0;P.combatT=Math.max(P.combatT,c)}}
 CMD.heldOpen=heldOpen;
-/* when the held fruit is eaten, stored or dropped, the slot empties; closing the card keeps it in your hand */
-{const _fd=fruitDone;fruitDone=function(keep){const p=curFruit;if(p&&p.held){if(keep&&!HELD_DROP){curFruit=null;ov.classList.remove('on');menu=null;return}save.hand=null;HELD=null;store();if(keep){curFruit=null;ov.classList.remove('on');menu=null;pickups.push({k:'fruit',id:p.id,x:P.x+24,y:P.y+20,cool:3});return}return _fd.call(this,0)}return _fd.apply(this,arguments)}}
+function handTake(p){const h=hands();let i=p.hi;if(h[i]!==p.id)i=h.indexOf(p.id);if(i>=0)h.splice(i,1);store()}
+/* when a held fruit is eaten, stored or dropped, its slot empties; closing the card keeps it in your hand */
+{const _fd=fruitDone;fruitDone=function(keep){const p=curFruit;if(p&&p.held){if(keep&&!HELD_DROP){curFruit=null;ov.classList.remove('on');menu=null;return}handTake(p);if(keep){curFruit=null;ov.classList.remove('on');menu=null;pickups.push({k:'fruit',id:p.id,x:P.x+24,y:P.y+20,cool:3});return}return _fd.call(this,0)}return _fd.apply(this,arguments)}}
 let HELD_DROP=0;{const _d=CMD.fDrop;CMD.fDrop=function(){HELD_DROP=1;try{return _d.apply(this,arguments)}finally{HELD_DROP=0}}}
-/* draw the 5th slot */
-{const _h=hud;hud=function(){_h.apply(this,arguments);try{if(cine||!HBR||!save.hand||!ITEMS[save.hand])return;const kk=HBR.k||1;g.save();g.setTransform(DPR*kk,0,0,DPR*kk,0,0);try{hudHeld()}finally{g.restore()}}catch(e){}}}
-function hudHeld(){{const sz=HBR.sz,x=HBR.hx+4*(sz+HBR.gap)+6,y=HBR.hy,it=ITEMS[save.hand],rc=(RAR[it.rar]||{}).c||'#f2c14e',pu=.5+.5*Math.sin(T*5);
- g.save();g.shadowColor=rc;g.shadowBlur=10+8*pu;g.fillStyle='rgba(6,26,41,.9)';rr(x,y,sz,sz,10);g.fill();g.shadowBlur=0;g.strokeStyle=rc;g.lineWidth=2.5+pu;g.stroke();g.restore();
- try{drawFruit(x+sz/2,y+sz/2-2,sz*.28,save.hand)}catch(e){iconAt(x+sz/2,y+sz/2,sz*.36,save.hand)}
- if(!touch)label(x+8,y+12,'5','#fff',11);label(x+sz/2,y-6,L('NEW!','新的！'),rc,10);
- g.font='800 10px Nunito,sans-serif';g.textAlign='center';g.fillStyle='#f6ead0';g.fillText(it.name.replace(/ Fruit$/,''),x+sz/2,y+sz+11);g.textAlign='left';HELDR={x,y,sz}}}
-let HELDR=null;
-function heldHit(cx,cy){if(!HELDR||!save.hand)return 0;const k=HBR&&HBR.k||1;const x=cx/k,y=cy/k;return x>=HELDR.x&&x<=HELDR.x+HELDR.sz&&y>=HELDR.y&&y<=HELDR.y+HELDR.sz}
+/* draw the hand slots after the 4 hotbar squares */
+{const _h=hud;hud=function(){_h.apply(this,arguments);try{if(cine||!HBR||!hands().length)return;const kk=HBR.k||1;g.save();g.setTransform(DPR*kk,0,0,DPR*kk,0,0);try{hudHeld()}finally{g.restore()}}catch(e){}}}
+let HELDR=[];
+function hudHeld(){const h=hands(),sz=HBR.sz;HELDR=[];
+ for(let i=0;i<h.length;i++){const x=HBR.hx+(4+i)*(sz+HBR.gap)+6,y=HBR.hy,id=h[i],it=ITEMS[id],rc=(RAR[it.rar]||{}).c||'#f2c14e',pu=.5+.5*Math.sin(T*5+i);
+  g.save();g.shadowColor=rc;g.shadowBlur=8+7*pu;g.fillStyle='rgba(6,26,41,.9)';rr(x,y,sz,sz,10);g.fill();g.shadowBlur=0;g.strokeStyle=rc;g.lineWidth=2.2+pu;g.stroke();g.restore();
+  try{drawFruit(x+sz/2,y+sz/2-2,sz*.28,id)}catch(e){iconAt(x+sz/2,y+sz/2,sz*.36,id)}
+  if(!touch)label(x+8,y+12,String(5+i),'#fff',11);
+  g.font='800 10px Nunito,sans-serif';g.textAlign='center';g.fillStyle='#f6ead0';g.fillText(it.name.replace(/ Fruit$/,''),x+sz/2,y+sz+11);g.textAlign='left';HELDR.push({x,y,sz})}
+ /* a small "hands 2/3" tag above the first hand slot */
+ const x0=HBR.hx+4*(sz+HBR.gap)+6;label(x0+sz/2,HBR.hy-6,`✋ ${h.length}/${HCAP}`,h.length>=HCAP?'#ff8a7a':'#f2c14e',10)}
+function heldHitI(x,y){for(let i=0;i<HELDR.length;i++){const r=HELDR[i];if(x>=r.x&&x<=r.x+r.sz&&y>=r.y&&y<=r.y+r.sz)return i}return -1}
+function heldHit(cx,cy){if(!HELDR.length||!hands().length)return -1;const k=HBR&&HBR.k||1;return heldHitI(cx/k,cy/k)}
 {const cv=document.getElementById('cv');const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
- cv.addEventListener('mousedown',e=>{if(isOpen()||cine)return;const[x,y]=pos(e);if(heldHit(x,y)){e.stopImmediatePropagation();e.preventDefault();heldOpen()}},true);
- cv.addEventListener('touchstart',e=>{if(isOpen()||cine)return;for(const t of e.changedTouches){const[x,y]=pos(t);if(heldHit(x,y)){e.stopImmediatePropagation();e.preventDefault();heldOpen();return}}},{capture:true,passive:false})}
-addEventListener('keydown',e=>{if(e.repeat||(e.key!=='5'))return;if(document.activeElement&&/input|textarea/i.test(document.activeElement.tagName))return;if(!gameOn||cine)return;if(save.hand){heldOpen();e.preventDefault()}});
+ cv.addEventListener('mousedown',e=>{if(isOpen()||cine)return;const[x,y]=pos(e),i=heldHit(x,y);if(i>=0){e.stopImmediatePropagation();e.preventDefault();heldOpen(i)}},true);
+ cv.addEventListener('touchstart',e=>{if(isOpen()||cine)return;for(const t of e.changedTouches){const[x,y]=pos(t),i=heldHit(x,y);if(i>=0){e.stopImmediatePropagation();e.preventDefault();heldOpen(i);return}}},{capture:true,passive:false})}
+addEventListener('keydown',e=>{if(e.repeat||!/^[567]$/.test(e.key))return;if(document.activeElement&&/input|textarea/i.test(document.activeElement.tagName))return;if(!gameOn||cine)return;const i=+e.key-5;if(hands()[i]){heldOpen(i);e.preventDefault()}});
 /* fruits can be picked up during fights now — they just go to your hand */
 {const _u=update;update=function(dt){_u(dt);try{if(!inCombat()||P.dead||cine)return;for(const p of pickups){if(p.k!=='fruit'||p.gone||p.held)continue;if(D(P.x,P.y,p.x,p.y)<34&&p.cool<=1.3){p.cool=9;foundFruit(p);break}}}catch(e){}}}
 /* ---------- PvP: on/off; you can hit other players who also have it on ---------- */
@@ -84,5 +96,5 @@ function npcBody(n,x,y){const lk=NLK[n.id]||(NLK[n.id]=npcLook(n));try{drawAvata
 /* phones: tapping a hotbar square switches to it (the weapon-name button still works too) */
 addEventListener('touchstart',e=>{try{const cv=document.getElementById('cv');if(e.target!==cv||!HBR||isOpen()||cine||!gameOn)return;const b=cv.getBoundingClientRect(),k=HBR.k||1;
  for(const t of e.changedTouches){const x=(t.clientX-b.left)/k,y=(t.clientY-b.top)/k;if(y<HBR.hy-4||y>HBR.hy+HBR.sz+4)continue;
-  if(HELDR&&save.hand&&x>=HELDR.x&&x<=HELDR.x+HELDR.sz){e.stopImmediatePropagation();e.preventDefault();heldOpen();return}
+  {const hi=HELDR.length?heldHitI(x,y):-1;if(hi>=0){e.stopImmediatePropagation();e.preventDefault();heldOpen(hi);return}}
   const i=Math.floor((x-HBR.hx)/(HBR.sz+HBR.gap));if(i<0||i>3||x-HBR.hx-i*(HBR.sz+HBR.gap)>HBR.sz)continue;e.stopImmediatePropagation();e.preventDefault();setSlot(i);try{SFX.click()}catch(er){}return}}catch(er){}},{capture:true,passive:false});
